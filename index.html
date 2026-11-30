@@ -692,7 +692,7 @@ function _buildSheet(sh,c){
       box.append(b);
     });
     const fb=document.createElement('button');fb.className='lay'+(c.free?' on':'');
-    fb.append(thumbCv(c,n,null));fb.append(document.createTextNode('Free'));
+    fb.append(thumbCv(c,n,null));fb.setAttribute('aria-label','Free layout');
     fb.onclick=()=>{if(c.free)return;enterFree()};
     box.append(fb);
   }else if(S.tool==='ratio'){
