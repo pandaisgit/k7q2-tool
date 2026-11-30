@@ -266,21 +266,24 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const MAXP=5,BASEFS=0.034,HERO='panda is collage';
 const PRESETS=['1:1','4:5','9:16','3:2','16:9'];
 const SWATCHES=['#FFFFFF','#F9F6F2','#F4F1E6','#E1DACC','#D1D1D1','#8E8E93','#2B2B2D','#000000','#E8D1C5','#C9ADA7','#C8D5B9','#AEBCC4','#D4C4D7','#FFDAB9','#F5E9C0','#E6D5BD','#22223B','#2F4538','#5E2A33','#C77D5B'];
-const FONTS=[['Sans',`-apple-system,'Helvetica Neue',Arial,sans-serif`],['Avenir',`'Avenir Next',Avenir,sans-serif`],['Futura',`Futura,'Avenir Next',sans-serif`],['Gill Sans',`'Gill Sans',sans-serif`],['Optima',`Optima,sans-serif`],['Trebuchet',`'Trebuchet MS',sans-serif`],['Rounded',`'Arial Rounded MT Bold','Helvetica Neue',sans-serif`],['Impact',`Impact,'Arial Narrow Bold',sans-serif`],['Georgia',`Georgia,'Times New Roman',serif`],['Palatino',`Palatino,'Palatino Linotype',serif`],['Baskerville',`Baskerville,Georgia,serif`],['Didot',`Didot,'Bodoni 72',serif`],['Copperplate',`Copperplate,'Copperplate Gothic Light',serif`],['Typewriter',`'American Typewriter','Courier New',serif`],['Courier',`'Courier New',Courier,monospace`],['Marker',`'Marker Felt',cursive`],['Noteworthy',`Noteworthy,'Marker Felt',cursive`],['Hand',`'Bradley Hand',cursive`],['Script',`'Snell Roundhand','Apple Chancery',cursive`],['Zapfino',`Zapfino,'Snell Roundhand',cursive`]];
+const FONTS=[['SF Pro',`-apple-system,'SF Pro Text','Helvetica Neue',Arial,sans-serif`],['Avenir',`'Avenir Next',Avenir,sans-serif`],['Futura',`Futura,'Avenir Next',sans-serif`],['Gill Sans',`'Gill Sans',sans-serif`],['Optima',`Optima,sans-serif`],['New York',`ui-serif,'New York',Georgia,serif`],['Rounded',`ui-rounded,'SF Pro Rounded','Arial Rounded MT Bold',sans-serif`],['DIN Condensed',`'DIN Condensed','Avenir Next Condensed','Arial Narrow',sans-serif`],['Georgia',`Georgia,'Times New Roman',serif`],['Palatino',`Palatino,'Palatino Linotype',serif`],['Baskerville',`Baskerville,Georgia,serif`],['Didot',`Didot,'Bodoni 72',serif`],['Copperplate',`Copperplate,'Copperplate Gothic Light',serif`],['Typewriter',`'American Typewriter','Courier New',serif`],['Hoefler',`'Hoefler Text',Georgia,serif`],['Cochin',`Cochin,Georgia,serif`],['Savoye',`'Savoye LET','Snell Roundhand',cursive`],['Hand',`'Bradley Hand',cursive`],['Script',`'Snell Roundhand','Apple Chancery',cursive`],['Bodoni',`'Bodoni 72',Didot,serif`]];
 const TSW=['auto','#111111','#ffffff','#8a8a8e'];
+const DEFTXT='panda is collage';
+// Ready-made text styles: font index, weight, capitals, letter spacing (em), italic
+const STYLES=[['Minimal',0,500,false,0.12,false],['Editorial',11,400,false,0,false],['Classic',5,400,false,0,true],['Script',18,400,false,0,false],['Typewriter',13,400,false,0.04,false],['Bold',7,700,true,0.06,false],['Rounded',6,700,false,0,false],['Hand',17,400,false,0,false]];
 const IC_FV=`<svg viewBox='0 0 24 24'><path d='M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4'/></svg>`;
 const IC_FH=`<svg viewBox='0 0 24 24'><path d='M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4'/></svg>`;
 const IC_RESET=`<svg viewBox='0 0 24 24'><path d='M4 12a8 8 0 108-8 8.6 8.6 0 00-6 2.5L4 8.5'/><path d='M4 4v4.5h4.5'/></svg>`;
 const IC_TRASH=`<svg viewBox='0 0 24 24'><path d='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'/></svg>`;
 const IC_PLUS=`<svg viewBox='0 0 24 24'><path d='M12 5v14M5 12h14'/></svg>`;
-const S={photos:[],collages:[],cur:0,sel:0,tool:null,editKey:null,gapHl:null,custom:false,undo:[],redo:[],hl:null,files:null,clean:false,touch:false,guides:[],all:{ratio:true,bg:true,color:true},ls:{font:0,size:0.8,bold:false,italic:false,color:null},g:{ratio:'9:16',border:5,gap:3,color:'#ffffff',radius:0}};
+const S={photos:[],collages:[],cur:0,sel:0,tool:null,editKey:null,gapHl:null,custom:false,undo:[],redo:[],hl:null,files:null,clean:false,touch:false,guides:[],all:{ratio:true,bg:true,color:true},ls:{v:2,font:0,size:1.2,bold:false,italic:false,color:null,wt:500,up:false,ls:0.12},g:{ratio:'9:16',border:5,gap:3,color:'#ffffff',radius:0}};
 let K=1;
 const cur=()=>S.collages[S.cur];
 const eff=(c,k)=>c[k]!=null?c[k]:S.g[k];
 const rWH=r=>{const [a,b]=String(r).split(':').map(Number);return [a>0?a:1,b>0?b:1]};
 const defSlot=()=>({fit:false,zoom:1,ox:0,oy:0});
 const newCollage=r=>({ids:[],slots:[],layout:null,ratio:r||S.g.ratio,border:null,gap:null,radius:null,color:null,texts:{},w:{},gp:{},bd:{},free:null,fn:0,fh:false,fv:false});
-const newText=s=>({s,size:S.ls.size,font:S.ls.font,bold:S.ls.bold,italic:S.ls.italic,color:S.ls.color,rot:0,dx:0,dy:0});
+const newText=s=>({s,size:S.ls.size,font:S.ls.font,bold:S.ls.bold,italic:S.ls.italic,color:S.ls.color,wt:S.ls.wt,up:S.ls.up,ls:S.ls.ls,rot:0,dx:0,dy:0});
 const txt=(c,k)=>{const t=c.texts[k];return t&&t.s?t:null};
 const usesOf=id=>S.collages.reduce((n,c)=>n+(c.ids.includes(id)?1:0),0);
 const leftCount=()=>S.photos.reduce((n,p,i)=>n+((p.gone||usesOf(i))?0:1),0);
@@ -374,11 +377,14 @@ function chipsOf(G){
   if(!G.bottom.has)r.push({key:'bottom',x:G.bottom.x+G.bottom.w/2,y:G.bottom.y+G.bottom.h/2});
   return r;
 }
-const fontOf=(t,f)=>(t.italic?'italic ':'')+(t.bold?'700 ':'400 ')+f+'px '+FONTS[t.font][1];
+const fontOf=(t,f)=>(t.italic?'italic ':'')+(t.wt||(t.bold?700:400))+' '+f+'px '+(FONTS[t.font]||FONTS[0])[1];
+const styleOn=(t,st)=>t.font===st[1]&&(t.wt||(t.bold?700:400))===st[2]&&!!t.up===st[3]&&(t.ls||0)===st[4]&&!!t.italic===st[5];
+const dispS=t=>t.up?t.s.toUpperCase():t.s;
+function measureLS(x,s,f,ls){if(!ls)return x.measureText(s).width;let w=0,n=0;for(const ch of s){w+=x.measureText(ch).width;n++}return w+ls*f*Math.max(0,n-1)}
 function fitText(x,it,W){
-  let f=it.fs;x.font=fontOf(it.t,f);
-  let w=x.measureText(it.t.s).width;
-  if(w>W*0.94){f*=W*0.94/w;x.font=fontOf(it.t,f);w=W*0.94}
+  const t=it.t,s=dispS(t);let f=it.fs;x.font=fontOf(t,f);
+  let w=measureLS(x,s,f,t.ls);
+  if(w>W*0.94){f*=W*0.94/w;x.font=fontOf(t,f);w=measureLS(x,s,f,t.ls)}
   it.bw=w;it.bh=f*1.25;return f;
 }
 
@@ -400,10 +406,12 @@ function draw(cv,c,srcs,ui){
   });
   const auto=lum(col)>0.55?'#111111':'#ffffff';
   G.texts.forEach(it=>{
-    fitText(x,it,W);
-    x.save();x.translate(it.x,it.y);x.rotate(it.t.rot*Math.PI/180);
-    x.fillStyle=it.t.color||auto;x.textAlign='center';x.textBaseline='middle';
-    x.fillText(it.t.s,0,0);x.restore();
+    const f=fitText(x,it,W),t=it.t,s=dispS(t);
+    x.save();x.translate(it.x,it.y);x.rotate(t.rot*Math.PI/180);
+    x.fillStyle=t.color||auto;x.textBaseline='middle';
+    if(!t.ls){x.textAlign='center';x.fillText(s,0,0)}
+    else{x.textAlign='left';let cx=-it.bw/2;for(const ch of s){x.fillText(ch,cx,0);cx+=x.measureText(ch).width+t.ls*f}}
+    x.restore();
   });
   if(ui){
     const k=ui.k,sf=FONTS[0][1];
@@ -478,7 +486,7 @@ function render(){
   if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
   cv.style.width=cw+'px';cv.style.height=ch+'px';
   const lm=S.tool==='layout';
-  const ui=S.clean?null:{k:K,sel:S.sel,hl:S.hl,chips:S.tool==='text',showSel:(S.touch||S.tool==='fit')&&!lm,lm,guides:S.guides,gh:S.tool==='gaps'?S.gapHl:null,edit:S.tool==='text'?S.editKey:null};
+  const ui=S.clean?null:{k:K,sel:S.sel,hl:S.hl,chips:false,showSel:(S.touch||S.tool==='fit')&&!lm,lm,guides:S.guides,gh:S.tool==='gaps'?S.gapHl:null,edit:S.tool==='text'?S.editKey:null};
   draw(cv,c,prevSrcs(),ui);
   scheduleSave();
 }
@@ -641,7 +649,13 @@ function flip(axis){
   buildSheet();render();
 }
 function buildSheet(){
-  const sh=$('#sheet'),c=cur();
+  const sh=$('#sheet'),c=cur(),same=sh.dataset.t===S.tool&&sh.dataset.ek===String(S.editKey);
+  const keepL=same?[...sh.querySelectorAll('.chips,.lays')].map(e=>e.scrollLeft):[],keepT=same?sh.scrollTop:0;
+  sh.dataset.ek=String(S.editKey);
+  _buildSheet(sh,c);
+  if(same){sh.scrollTop=keepT;[...sh.querySelectorAll('.chips,.lays')].forEach((e,i)=>{if(keepL[i]!=null)e.scrollLeft=keepL[i]})}
+}
+function _buildSheet(sh,c){
   $('#dock').classList.toggle('menu',!!S.tool);
   if(!S.tool){sh.style.display='none';sh.innerHTML='';sh.dataset.t='';return}
   sh.style.display='block';
@@ -726,17 +740,18 @@ function buildSheet(){
     pi.onchange=()=>buildSheet();
   }else if(S.tool==='text'){
     if(!S.editKey){
-      sh.innerHTML=mh('Text')+`<button class='chip' id='addt'>+ Add text</button><div class='hint' style='margin-top:10px'>Or tap a T+ dot on the picture to put text in a gap or the bottom margin. Tap a text to edit it.</div>`;
+      sh.innerHTML=mh('Text')+`<button class='chip' id='addt'>+ Add text</button><div class='hint' style='margin-top:10px'>Or tap a gap or the bottom margin on the picture to put text there. Tap a text to edit it.</div>`;
       $('#addt').onclick=addText;
     }else{
       const k=S.editKey,t=c.texts[k]||(c.texts[k]=newText(''));
       sh.innerHTML=`<input class='ti' id='ti' type='text' maxlength='80' placeholder='Type here' enterkeyhint='done' value='${esc(t.s)}'>`+
-        `<div class='chips'>`+FONTS.map((f,i)=>`<button class='chip sm2 ${t.font===i?'on':''}' data-f='${i}'>${f[0]}</button>`).join('')+`</div>`+
-        slider('Size','size',0.3,5,0.05,+t.size.toFixed(2))+
-        `<div class='row2 trw' style='margin-top:4px'><div class='tg'><button id='tb' class='${t.bold?'on':''}'><b>B</b></button><button id='tit' class='${t.italic?'on':''}'><i>I</i></button></div>`+
+        `<div class='chips' id='tst'>`+STYLES.map((st,i)=>`<button class='chip sm2 ${styleOn(t,st)?'on':''}' data-st='${i}' style="font-family:${FONTS[st[1]][1].replace(/"/g,"'")};font-weight:${st[2]};letter-spacing:${st[4]}em;${st[3]?'text-transform:uppercase;':''}${st[5]?'font-style:italic;':''}">${st[0]}</button>`).join('')+`</div>`+
+        `<div class='chips' style='margin-top:6px'>`+FONTS.map((f,i)=>`<button class='chip sm2 ${t.font===i?'on':''}' data-f='${i}'>${f[0]}</button>`).join('')+`</div>`+
+        slider('Size','size',0.3,5,0.05,+t.size.toFixed(2),`<button class='sm' id='trs' aria-label='Reset position'>${IC_RESET}</button><button class='sm' id='trm' aria-label='Delete text'>${IC_TRASH}</button>`)+
+        `<div class='row2 trw' style='margin-top:4px'><div class='tg'><button id='tb' class='${t.bold?'on':''}'><b>B</b></button><button id='tit' class='${t.italic?'on':''}'><i>I</i></button><button id='tup' class='${t.up?'on':''}' aria-label='Capitals' style='font-size:11px;font-weight:600'>AA</button></div>`+
         `<div class='sws' style='margin:0;padding:4px'>`+TSW.map(v=>`<button class='sw s ${(t.color||'auto')===v?'on':''}' data-tc='${v}' style='background:${v==='auto'?'linear-gradient(135deg,#fff 50%,#111 50%)':v}'></button>`).join('')+
         `<label class='sw s cus'>${IC_PLUS}<input type='color' value='${t.color||'#111111'}'></label></div>`+
-        `<span class='sp'></span><button class='sm' id='trs' aria-label='Reset position'>${IC_RESET}</button><button class='sm' id='trm' aria-label='Delete text'>${IC_TRASH}</button></div>`;
+        `</div>`;
       sh.querySelectorAll('[data-f]').forEach(b=>b.style.fontFamily=FONTS[b.dataset.f][1]);
       const ti=$('#ti');
       ti.oninput=()=>{t.s=ti.value.trim()?ti.value:'';render()};
@@ -744,13 +759,19 @@ function buildSheet(){
       $('#trm').onclick=()=>{pushUndo();delete c.texts[k];S.editKey=null;buildSheet();render()};
       $('#trs').onclick=()=>{pushUndo();t.dx=0;t.dy=0;t.rot=0;buildSheet();render()};
       sh.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
-        pushUndo();t.font=+b.dataset.f;S.ls.font=t.font;sh.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));render()});
+        pushUndo();t.font=+b.dataset.f;S.ls.font=t.font;buildSheet();render()});
+      sh.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{
+        const st=STYLES[+b.dataset.st];pushUndo();
+        Object.assign(t,{font:st[1],wt:st[2],up:st[3],ls:st[4],italic:st[5],bold:false});
+        Object.assign(S.ls,{font:st[1],wt:st[2],up:st[3],ls:st[4],italic:st[5],bold:false});
+        buildSheet();render()});
       const sl=sh.querySelector('input[data-k=size]');
       sl.onpointerdown=pushUndo;
       sl.oninput=()=>{t.size=+sl.value;S.ls.size=t.size;sl.nextElementSibling.textContent=sl.value;render()};
       const tb=$('#tb'),tit=$('#tit');
-      tb.onclick=()=>{pushUndo();t.bold=!t.bold;S.ls.bold=t.bold;tb.classList.toggle('on',t.bold);render()};
-      tit.onclick=()=>{pushUndo();t.italic=!t.italic;S.ls.italic=t.italic;tit.classList.toggle('on',t.italic);render()};
+      tb.onclick=()=>{pushUndo();t.bold=!t.bold;t.wt=null;S.ls.bold=t.bold;S.ls.wt=null;buildSheet();render()};
+      $('#tup').onclick=()=>{pushUndo();t.up=!t.up;S.ls.up=t.up;buildSheet();render()};
+      tit.onclick=()=>{pushUndo();t.italic=!t.italic;S.ls.italic=t.italic;buildSheet();render()};
       const dots=sh.querySelectorAll('[data-tc]');
       dots.forEach(b=>b.onclick=()=>{
         pushUndo();t.color=b.dataset.tc==='auto'?null:b.dataset.tc;S.ls.color=t.color;
@@ -768,12 +789,14 @@ function closeEd(){
   S.editKey=null;
 }
 function openEditor(key){
-  S.tool='text';S.editKey=key;pushUndo();updNav();buildSheet();
-  const i=$('#ti');if(i)i.focus();render();
+  S.tool='text';pushUndo();const c=cur(),isNew=!txt(c,key);
+  if(isNew)c.texts[key]=newText(DEFTXT);
+  S.editKey=key;updNav();buildSheet();
+  const i=$('#ti');if(i){i.focus();if(isNew)i.select()}render();
 }
 function addText(){
   const c=cur();pushUndo();c.fn=(c.fn||0)+1;const key='f'+c.fn;
-  c.texts[key]=newText('Text');S.editKey=key;buildSheet();
+  c.texts[key]=newText(DEFTXT);S.editKey=key;buildSheet();
   const i=$('#ti');if(i){i.focus();i.select()}render();
 }
 function pickGap(tag){
@@ -1080,7 +1103,7 @@ async function restore(){
       else S.photos.push({file:f,w:m.w,h:m.h,prev:cvs,thumb:m.thumb,gone:st.gone.includes(i)});
       pk.textContent=(i+1)+' / '+n;
     }
-    Object.assign(S.g,st.g||{});Object.assign(S.all,st.all||{});Object.assign(S.ls,st.ls||{});
+    Object.assign(S.g,st.g||{});Object.assign(S.all,st.all||{});if(st.ls&&st.ls.v===2)Object.assign(S.ls,st.ls);
     S.collages=(st.collages&&st.collages.length?st.collages:[newCollage()]).map(c=>Object.assign(newCollage(),c));
     S.cur=Math.min(st.cur||0,S.collages.length-1);S.sel=0;
     buildTray();go('build');refresh();
