@@ -159,6 +159,13 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .pcard small{color:var(--muted);font-size:12px}
 .pcard svg{width:20px;height:20px;flex:none}
 .pcard .danger{color:#ff3b30}
+#askcard{width:min(290px,calc(100% - 20px))}
+#askcard .q{padding:16px 18px 4px;text-align:center;font-weight:600;font-size:16px}
+#askcard .qs{padding:0 18px 14px;text-align:center;color:var(--muted);font-size:13px}
+#askcard .qb{display:flex;border-top:.5px solid var(--line)}
+#askcard .qb button{flex:1;justify-content:center;text-align:center;padding:12px;font-size:16px;border-top:0}
+#askcard .qb button+button{border-left:.5px solid var(--line);font-weight:600;color:var(--accent)}
+#askcard .qb button.danger{color:#ff3b30}
 @keyframes popin{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
 input[type=range]::-webkit-slider-thumb{transition:transform .15s}
 input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
@@ -225,6 +232,13 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
     <button data-o='reset' role='menuitem'><span>Reset this collage</span><svg viewBox='0 0 24 24'><path d='M4 12a8 8 0 108-8 8.6 8.6 0 00-6 2.5L4 8.5'/><path d='M4 4v4.5h4.5'/></svg></button>
     <button data-o='clear' role='menuitem' class='danger'><span>Clear all collages<small>Keeps your photos</small></span><svg viewBox='0 0 24 24'><rect x='3' y='7' width='14' height='14' rx='2'/><path d='M7 3h12a2 2 0 012 2v12M7.5 11.5l5 5M12.5 11.5l-5 5'/></svg></button>
     <button data-o='scratch' role='menuitem' class='danger'><span>Start from scratch<small>Removes photos too</small></span><svg viewBox='0 0 24 24'><path d='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'/></svg></button>
+  </div>
+</div>
+
+<div id='ask' class='pop'>
+  <div class='pcard' id='askcard' role='alertdialog'>
+    <div class='q'></div><div class='qs'></div>
+    <div class='qb'><button id='askno'>Cancel</button><button id='askok'>OK</button></div>
   </div>
 </div>
 
@@ -1156,23 +1170,36 @@ $('#over').onclick=()=>{
   const r=$('#crow').getBoundingClientRect();$('#pcard').style.bottom=(innerHeight-r.top+6)+'px';
   $('#act').classList.add('on');
 };
+let askFn=null;
+function ask(title,sub,label,danger,fn){
+  $('#ask .q').textContent=title;$('#ask .qs').textContent=sub||'';
+  const ok=$('#askok');ok.textContent=label;ok.classList.toggle('danger',!!danger);
+  const r=$('#crow').getBoundingClientRect();$('#askcard').style.bottom=(innerHeight-r.top+6)+'px';
+  askFn=fn;$('#ask').classList.add('on');
+}
+const askClose=()=>{$('#ask').classList.remove('on');askFn=null};
+$('#ask').addEventListener('click',e=>{if(e.target.id==='ask')askClose()});
+$('#askno').onclick=askClose;
+$('#askok').onclick=()=>{const f=askFn;askClose();if(f)f()};
 $('#dup').onclick=()=>{
-  closeMenu();pushUndo();const cp=JSON.parse(JSON.stringify(cur()));S.collages.splice(S.cur+1,0,cp);S.cur++;S.sel=0;refresh();toast('Duplicated');
+  closeMenu();
+  if(!cur().ids.length){toast('Add photos to this collage first');return}
+  ask('Duplicate this collage?','A copy is added right after it.','Duplicate',false,()=>{
+    pushUndo();const cp=JSON.parse(JSON.stringify(cur()));S.collages.splice(S.cur+1,0,cp);S.cur++;S.sel=0;refresh();toast('Duplicated')});
 };
 $('#act').addEventListener('click',e=>{
   if(e.target.id==='act'){$('#act').classList.remove('on');return}
   const bt=e.target.closest('[data-o]'),o=bt&&bt.dataset.o;if(!o)return;
   $('#act').classList.remove('on');
   if(o==='reset'){pushUndo();S.collages[S.cur]=newCollage(cur().ratio);S.sel=0;S.editKey=null;refresh()}
-  else if(o==='clear'){
-    if(!confirm('Clear all collages? Your photos stay.'))return;
+  else if(o==='clear')ask('Clear all collages?','Your photos stay.','Clear all',true,()=>{
     pushUndo();S.collages=[newCollage(S.g.ratio)];S.cur=0;S.sel=0;S.tool=null;S.editKey=null;refresh();
-  }else if(o==='scratch'){
-    if(!confirm('Remove all photos and collages and start from scratch?'))return;
+  });
+  else if(o==='scratch')ask('Start from scratch?','Removes all photos and collages.','Start over',true,()=>{
     S.photos=[];S.collages=[];S.undo=[];S.redo=[];S.cur=0;S.sel=0;S.tool=null;S.editKey=null;
     dbClear().catch(()=>{});$('#tray').innerHTML='';
     const pk=$('#pick');pk.disabled=false;pk.textContent=HERO;go('import');
-  }
+  });
 });
 let sx=null;const crow=$('#crow');
 crow.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
