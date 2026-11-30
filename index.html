@@ -413,7 +413,10 @@ function draw(cv,c,srcs,ui){
     const dw=iw*sc,dh=ih*sc;
     const dx=r.x+(r.w-dw)/2+s.ox*Math.max(0,dw-r.w)/2;
     const dy=r.y+(r.h-dh)/2+s.oy*Math.max(0,dh-r.h)/2;
-    x.save();x.beginPath();if(rad>0)x.roundRect(r.x,r.y,r.w,r.h,Math.min(rad,r.w/2,r.h/2));else x.rect(r.x,r.y,r.w,r.h);x.clip();
+    // clip to the visible photo area (box ∩ image), so rounded corners follow a Fit photo too
+    const vx=Math.max(r.x,dx),vy=Math.max(r.y,dy),vw=Math.min(r.x+r.w,dx+dw)-vx,vh=Math.min(r.y+r.h,dy+dh)-vy;
+    if(vw<=0||vh<=0)return;
+    x.save();x.beginPath();if(rad>0)x.roundRect(vx,vy,vw,vh,Math.min(rad,vw/2,vh/2));else x.rect(vx,vy,vw,vh);x.clip();
     x.drawImage(src,dx,dy,dw,dh);x.restore();
   });
   const auto=lum(col)>0.55?'#111111':'#ffffff';
