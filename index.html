@@ -47,7 +47,7 @@ img.panda{width:min(56vw,230px);height:auto;display:block;pointer-events:none;-w
 .hero:active{transform:scale(.97)}
 .hero:disabled{pointer-events:none}
 #area{position:relative;margin:0 8px}
-#tray{max-height:136px;display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));grid-auto-rows:max-content;gap:7px;overflow-y:auto;overscroll-behavior:contain;padding:5px 4px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#tray{max-height:min(40vh,206px);display:none;margin-bottom:2px;border-radius:24px;padding:12px;background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.1) 45%),var(--panel2);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);border:.5px solid var(--gedge);box-shadow:0 12px 32px rgba(0,0,0,.16),inset 0 1px 0 var(--spec);grid-template-columns:repeat(auto-fill,minmax(54px,1fr));grid-auto-rows:max-content;gap:7px;overflow-y:auto;overscroll-behavior:contain;padding:5px 4px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 #tray::-webkit-scrollbar{display:none}
 .th{aspect-ratio:1;border-radius:12px;overflow:hidden;position:relative;background:var(--chip)}
 .th img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
@@ -59,7 +59,7 @@ img.panda{width:min(56vw,230px);height:auto;display:block;pointer-events:none;-w
 .bd2{display:grid}
 .th.add{display:grid;place-items:center;font-size:26px;color:var(--muted)}
 #dock{position:relative;flex:none}
-#dock.menu #tray{display:none}
+#dock.photos #tray{display:grid;animation:glassin .26s cubic-bezier(.2,.9,.3,1.15)}
 #sheet{display:none;position:relative;z-index:20;max-height:min(50vh,330px);margin-bottom:2px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 16px 16px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.1) 45%),var(--panel2);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);border:.5px solid var(--gedge);box-shadow:0 12px 32px rgba(0,0,0,.16),inset 0 1px 0 var(--spec),inset 0 -1px 0 rgba(255,255,255,.1);transform-origin:50% 100%}
 #sheet{-webkit-mask-image:linear-gradient(#000 calc(100% - 10px),transparent);mask-image:linear-gradient(#000 calc(100% - 10px),transparent);padding-bottom:16px}
 @media(max-width:360px){.crow{gap:3px;padding-left:4px;padding-right:4px}.crow .sm{width:26px;height:26px}.crow .sm svg{width:14px;height:14px}#cb{min-width:40px}}
@@ -225,6 +225,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
   <div class='tools ui' id='tools'>
     <button data-a='undo' aria-label='Undo'><svg viewBox='0 0 24 24'><path d='M9 14L4 9l5-5'/><path d='M4 9h10a6 6 0 010 12h-3'/></svg></button>
     <button data-a='redo' aria-label='Redo'><svg viewBox='0 0 24 24'><path d='M15 14l5-5-5-5'/><path d='M20 9H10a6 6 0 000 12h3'/></svg></button>
+    <button data-a='photos' aria-label='Photos'><svg viewBox='0 0 24 24'><rect x='3' y='6' width='14' height='14' rx='2'/><path d='M7 3h12a2 2 0 012 2v12'/><path d='M3 16l4-4 4 4 3-3 3 3'/></svg></button>
     <button data-a='ratio' aria-label='Aspect ratio'><svg viewBox='0 0 24 24'><rect x='4' y='6' width='16' height='12' rx='2'/></svg></button>
     <button data-a='layout' aria-label='Layout'><svg viewBox='0 0 24 24'><rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 12h18M12 12v9'/></svg></button>
     <button data-a='fit' aria-label='Fit or fill'><svg viewBox='0 0 24 24'><path d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/></svg></button>
@@ -428,8 +429,10 @@ function draw(cv,c,srcs,ui){
     const k=ui.k,sf=FONTS[0][1];
     if(!c.ids.length){
       x.fillStyle=lum(col)>0.55?'rgba(0,0,0,.35)':'rgba(255,255,255,.5)';
-      x.font=(15*k)+'px '+sf;x.textAlign='center';x.textBaseline='middle';
-      x.fillText('Tap photos below to add',W/2,H/2);
+      const msg='Tap Photos to add pictures';x.font=(15*k)+'px '+sf;
+      const fz=Math.min(15*k,15*k*W*0.82/x.measureText(msg).width);
+      x.font=fz+'px '+sf;x.textAlign='center';x.textBaseline='middle';
+      x.fillText(msg,W/2,H/2);
     }
     if(ui.showSel&&c.ids.length>1&&G.slots[ui.sel]){
       const r=G.slots[ui.sel];x.strokeStyle='#0a84ff';x.lineWidth=3*k;
@@ -569,10 +572,11 @@ function next(){
   if(S.cur<S.collages.length-1){S.cur++;S.sel=0;S.editKey=null;refresh()}
 }
 function prev(){if(S.cur>0){S.cur--;S.sel=0;S.editKey=null;refresh()}}
+function photosIfEmpty(){if(!cur().ids.length){S.tool='photos';S.editKey=null}}
 function addCollage(){
   const c=cur();
   if(!c.ids.length){toast('Add photos to this collage first');return}
-  pushUndo();S.collages.splice(S.cur+1,0,newCollage(c.ratio));S.cur++;S.sel=0;S.editKey=null;
+  pushUndo();S.collages.splice(S.cur+1,0,newCollage(c.ratio));S.cur++;S.sel=0;S.editKey=null;photosIfEmpty();
   refresh();scrollToUnused();
 }
 function setClean(v){
@@ -668,7 +672,8 @@ function buildSheet(){
 }
 function _buildSheet(sh,c){
   $('#dock').classList.toggle('menu',!!S.tool);
-  if(!S.tool){sh.style.display='none';sh.innerHTML='';sh.dataset.t='';return}
+  $('#dock').classList.toggle('photos',S.tool==='photos');
+  if(!S.tool||S.tool==='photos'){sh.style.display='none';sh.innerHTML='';sh.dataset.t='';return}
   sh.style.display='block';
   if(sh.dataset.t!==S.tool){sh.dataset.t=S.tool;sh.classList.remove('in');void sh.offsetWidth;sh.classList.add('in')}let h='';
   if(S.tool==='layout'){
@@ -1110,7 +1115,7 @@ async function restore(){
     Object.assign(S.g,st.g||{});Object.assign(S.all,st.all||{});if(st.ls&&st.ls.v===2)Object.assign(S.ls,st.ls);
     S.collages=(st.collages&&st.collages.length?st.collages:[newCollage()]).map(c=>Object.assign(newCollage(),c));
     S.cur=Math.min(st.cur||0,S.collages.length-1);S.sel=0;
-    buildTray();go('build');refresh();
+    buildTray();go('build');photosIfEmpty();refresh();
     pk.disabled=false;pk.textContent=HERO;
   }catch(e){const pk=$('#pick');pk.disabled=false;pk.textContent=HERO}
 }
@@ -1144,7 +1149,7 @@ $('#file').onchange=async e=>{
   }
   if(first){pk.disabled=false;pk.textContent=HERO}
   if(!S.photos.length)return;
-  if(first){S.collages=[newCollage()];S.cur=0;S.sel=0;buildTray();go('build')}
+  if(first){S.collages=[newCollage()];S.cur=0;S.sel=0;buildTray();go('build');photosIfEmpty()}
   S.files=null;refresh();
   if($('#lib').classList.contains('on'))buildLib();
   if(bad)toast(bad+' photo(s) could not be loaded');
@@ -1256,9 +1261,9 @@ $('#act').addEventListener('click',e=>{
   if(e.target.id==='act'){$('#act').classList.remove('on');return}
   const bt=e.target.closest('[data-o]'),o=bt&&bt.dataset.o;if(!o)return;
   $('#act').classList.remove('on');
-  if(o==='reset'){pushUndo();S.collages[S.cur]=newCollage(cur().ratio);S.sel=0;S.editKey=null;refresh()}
+  if(o==='reset'){pushUndo();S.collages[S.cur]=newCollage(cur().ratio);S.sel=0;S.editKey=null;photosIfEmpty();refresh()}
   else if(o==='clear')ask('Clear all collages?','Your photos stay.','Clear all',true,()=>{
-    pushUndo();S.collages=[newCollage(S.g.ratio)];S.cur=0;S.sel=0;S.tool=null;S.editKey=null;refresh();
+    pushUndo();S.collages=[newCollage(S.g.ratio)];S.cur=0;S.sel=0;S.tool=null;S.editKey=null;photosIfEmpty();refresh();
   });
   else if(o==='scratch')ask('Start from scratch?','Removes all photos and collages.','Start over',true,()=>{
     S.photos=[];S.collages=[];S.undo=[];S.redo=[];S.cur=0;S.sel=0;S.tool=null;S.editKey=null;
