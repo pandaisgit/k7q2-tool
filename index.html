@@ -27,14 +27,15 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .ib{width:36px;height:36px;border-radius:18px;display:grid;place-items:center;background:var(--chip)}
 #stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 6px) 8px 6px;background:var(--stage)}
 #cv{flex:none;touch-action:none;box-shadow:0 2px 16px rgba(0,0,0,.18)}
-.crow{display:flex;align-items:center;gap:5px;padding:4px 8px 2px;background:var(--bg)}
-.sm{flex:none;width:30px;height:30px;border-radius:15px;display:grid;place-items:center;background:var(--chip)}
+.crow{display:flex;align-items:center;gap:5px;padding:4px 6px 2px;background:var(--bg)}
+.sm{flex:none;width:30px;height:30px;border-radius:15px;display:grid;place-items:center;background:var(--chip);transition:transform .1s}
+.sm:active,.chip:active{transform:scale(.92)}
 .sm svg{width:16px;height:16px}
 .sp{flex:1}
-#cb{flex:none;display:flex;flex-direction:column;align-items:center;min-width:54px;line-height:1.15}
+#cb{flex:none;display:flex;flex-direction:column;align-items:center;min-width:46px;line-height:1.15}
 #cnt{font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
 #left{color:var(--muted);font-size:11px;white-space:nowrap}
-.primary{flex:1;height:46px;border-radius:14px;background:var(--text);color:var(--bg);font-weight:600;font-size:16px}
+.primary{flex:1;height:46px;border-radius:23px;background:var(--accent);color:#fff;font-weight:600;font-size:16px}
 .hero{flex:none;width:min(80vw,340px);height:min(30vh,170px);border-radius:38px;background:var(--text);color:var(--bg);font:500 42px/1 Didot,'Bodoni 72','Playfair Display',Georgia,serif;letter-spacing:.02em;font-variant-numeric:tabular-nums;box-shadow:0 22px 48px rgba(0,0,0,.2),0 2px 6px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .15s}
 .hero:active{transform:scale(.97)}
 .hero:disabled{pointer-events:none}
@@ -55,12 +56,12 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .swph{flex:none;width:60px}
 .lbl,.hint{color:var(--muted);font-size:12px}
 .chips{display:flex;gap:8px;overflow-x:auto;margin-top:8px;scrollbar-width:none}
-.chip{flex:none;padding:8px 14px;border-radius:16px;background:var(--chip)}
-.chip.sm2{padding:6px 12px;font-size:15px}
+.chip{flex:none;padding:7px 13px;border-radius:15px;background:var(--chip);font-size:14px}
+.chip.sm2{padding:6px 12px;font-size:14px}
 .chip.on{background:var(--accent);color:#fff}
 .cust{margin-top:10px;display:flex;align-items:center;gap:8px}
 .cust input{width:70px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--text);font:inherit;text-align:center}
-.seg{display:flex;background:var(--chip);border-radius:10px;padding:2px}
+.seg{display:flex;background:var(--chip);border-radius:9px;padding:2px}
 .seg button{flex:1;padding:7px;border-radius:8px;font-size:14px}
 .seg button.on{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.15);font-weight:600}
 .sl{display:flex;align-items:center;gap:10px;margin-top:8px}
@@ -69,8 +70,8 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .sl b{width:36px;text-align:right;font-weight:500;font-size:13px}
 .sl input[type=range]{flex:1;min-width:0}
 input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:28px;margin:0;outline:0}
-input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--accent) var(--p,50%),rgba(120,120,128,.3) var(--p,50%));border:0}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:12px;background:#fff;border:0;margin-top:-10px;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(to right,var(--accent) var(--p,50%),rgba(120,120,128,.3) var(--p,50%));border:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:11px;background:#fff;border:.5px solid rgba(0,0,0,.06);margin-top:-9.5px;box-shadow:0 1px 3px rgba(0,0,0,.25),0 2px 8px rgba(0,0,0,.1)}
 .swt{flex:none;min-width:60px;justify-content:flex-end;display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}
 .swt input{display:none}
 .swt>span,.swt>i{flex:none}
@@ -92,17 +93,17 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 .lnk{color:var(--accent);font-size:14px}
 .ti{width:100%;margin-top:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:var(--text);font:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
 .tg{display:flex;gap:6px}
-.tg button{width:34px;height:34px;border-radius:10px;background:var(--chip)}
+.tg button{width:32px;height:32px;border-radius:16px;background:var(--chip)}
 .tg button.on{background:var(--accent);color:#fff}
 .lrow{display:flex;align-items:center;gap:8px}
 .flips{flex:none;display:flex;flex-direction:column;gap:6px}
-.flips button{width:34px;height:34px;border-radius:10px;background:var(--chip);display:grid;place-items:center}
+.flips button{width:32px;height:32px;border-radius:16px;background:var(--chip);display:grid;place-items:center}
 .flips svg{width:18px;height:18px}
 .lays{flex:1;min-width:0;display:flex;gap:8px;overflow-x:auto;padding:2px;scrollbar-width:none}
 .lay{flex:none;padding:3px;border-radius:9px;border:2px solid transparent;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted)}
 .lay canvas{display:block;border-radius:4px}
 .lay.on{border-color:var(--accent)}
-.tools{display:flex;justify-content:space-around;padding:2px 2px 10px;border-top:1px solid var(--line);background:var(--panel);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.tools{display:flex;justify-content:space-around;padding:2px 2px 10px;border-top:.5px solid var(--line);background:var(--bg)}
 .tools button{flex:1;display:grid;place-items:center;color:var(--muted);padding:9px 0}
 .tools button svg{width:23px;height:23px}
 .tools button.on{color:var(--accent)}
