@@ -172,6 +172,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 #askcard .qb button{flex:1;justify-content:center;text-align:center;padding:12px;font-size:16px;border-top:0}
 #askcard .qb button+button{border-left:.5px solid var(--line);font-weight:600;color:var(--accent)}
 #askcard .qb button.danger{color:#ff3b30}
+#askcard.bare{width:max-content;max-width:calc(100% - 20px);border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,.06) 55%),var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.9);backdrop-filter:blur(24px) saturate(1.9);border:.5px solid var(--gedge);box-shadow:0 10px 30px rgba(0,0,0,.18),inset 0 1px 0 var(--spec),inset 0 -1px 0 rgba(255,255,255,.18);transform-origin:80% 100%}
+#askcard.bare .qb button{padding:11px 26px;white-space:nowrap}
+#askcard.bare .qb button:active{background:rgba(120,120,128,.18)}
 #askcard.bare .q,#askcard.bare .qs{display:none}
 #askcard.bare .qb{flex-direction:column-reverse;border-top:0}
 #askcard.bare .qb button+button{border-left:0;border-bottom:.5px solid var(--line)}
@@ -1205,10 +1208,11 @@ $('#over').onclick=()=>{
   $('#act').classList.add('on');
 };
 let askFn=null;
-function ask(title,sub,label,danger,fn){
+function ask(title,sub,label,danger,fn,anchor){
   $('#ask .q').textContent=title||'';$('#ask .qs').textContent=sub||'';$('#askcard').classList.toggle('bare',!title);
   const ok=$('#askok');ok.textContent=label;ok.classList.toggle('danger',!!danger);
-  const r=$('#crow').getBoundingClientRect();$('#askcard').style.bottom=(innerHeight-r.top+6)+'px';
+  const r=$('#crow').getBoundingClientRect(),cd=$('#askcard');cd.style.bottom=(innerHeight-r.top+6)+'px';
+  cd.style.right=anchor?Math.max(10,innerWidth-anchor.getBoundingClientRect().right-8)+'px':'10px';
   askFn=fn;$('#ask').classList.add('on');
 }
 const askClose=()=>{$('#ask').classList.remove('on');askFn=null};
@@ -1219,7 +1223,7 @@ $('#dup').onclick=()=>{
   closeMenu();
   if(!cur().ids.length){toast('Add photos to this collage first');return}
   ask('','','Duplicate collage',false,()=>{
-    pushUndo();const cp=JSON.parse(JSON.stringify(cur()));S.collages.splice(S.cur+1,0,cp);S.cur++;S.sel=0;refresh();toast('Duplicated')});
+    pushUndo();const cp=JSON.parse(JSON.stringify(cur()));S.collages.splice(S.cur+1,0,cp);S.cur++;S.sel=0;refresh();toast('Duplicated')},$('#dup'));
 };
 $('#act').addEventListener('click',e=>{
   if(e.target.id==='act'){$('#act').classList.remove('on');return}
