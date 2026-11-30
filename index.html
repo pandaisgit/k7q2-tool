@@ -57,12 +57,16 @@ img.panda{width:min(56vw,230px);height:auto;display:block;pointer-events:none;-w
 .th.add{display:grid;place-items:center;font-size:26px;color:var(--muted)}
 #dock{position:relative;flex:none}
 #dock.menu>.crow,#dock.menu>#tray{visibility:hidden}
-#sheet{display:none;position:absolute;left:6px;right:6px;bottom:4px;z-index:20;max-height:62vh;overflow-y:auto;padding:12px 14px;border-radius:26px;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 45%),var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);border:.5px solid var(--gedge);box-shadow:0 12px 32px rgba(0,0,0,.16),inset 0 1px 0 var(--spec),inset 0 -1px 0 rgba(255,255,255,.1);transform-origin:50% 100%}
+#sheet{display:none;position:absolute;left:6px;right:6px;bottom:4px;z-index:20;height:min(244px,46vh);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px 14px;border-radius:26px;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 45%),var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);border:.5px solid var(--gedge);box-shadow:0 12px 32px rgba(0,0,0,.16),inset 0 1px 0 var(--spec),inset 0 -1px 0 rgba(255,255,255,.1);transform-origin:50% 100%}
 #sheet.in{animation:glassin .26s cubic-bezier(.2,.9,.3,1.15)}
 @keyframes glassin{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
 #sheet .chip,#sheet .seg,#sheet .tg button,#sheet .flips button,#sheet .ti,#sheet .sm{background:var(--gchip)}
 #sheet .chip.on,#sheet .tg button.on{background:var(--accent);color:#fff}
-.swph{flex:none;width:60px}
+.mh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-2px 0 6px;min-height:26px}
+.mh b{font-size:14px;font-weight:600}
+.mh .swt{font-size:13px}
+.swgrid{display:grid;grid-template-columns:repeat(auto-fill,34px);justify-content:space-between;gap:10px 6px;padding:4px 2px}
+.swgrid .sw{margin:0}
 .lbl,.hint{color:var(--muted);font-size:12px}
 .chips{display:flex;gap:8px;overflow-x:auto;margin-top:8px;scrollbar-width:none}
 .chip{flex:none;padding:7px 13px;border-radius:15px;background:var(--chip);font-size:14px}
@@ -573,8 +577,9 @@ function setVal(k,v,grp){
 function setRatio(r){
   if(S.all.ratio){S.g.ratio=r;S.collages.forEach(c=>c.ratio=r)}else cur().ratio=r;
 }
+const mh=(title,grp,extra)=>`<div class='mh'><b>${title}</b>${grp?swHtml(grp):''}${extra||''}</div>`;
 function swHtml(grp){
-  return `<label class='swt'><span>All</span><input type='checkbox' data-all='${grp}' ${S.all[grp]?'checked':''}><i></i></label>`;
+  return `<label class='swt'><span>All collages</span><input type='checkbox' data-all='${grp}' ${S.all[grp]?'checked':''}><i></i></label>`;
 }
 function bindAll(sh){
   sh.querySelectorAll('[data-all]').forEach(i=>i.onchange=()=>{
@@ -631,7 +636,7 @@ function buildSheet(){
   if(S.tool==='layout'){
     const n=c.ids.length;
     if(n<2){sh.innerHTML='';sh.style.display='none';return}
-    sh.innerHTML=`<div class='lrow'><div class='flips'><button id='fv' aria-label='Flip top and bottom'>${IC_FV}</button><button id='fh' aria-label='Flip left and right'>${IC_FH}</button></div><div class='lays' id='lays'></div></div>`;
+    sh.innerHTML=mh('Layout')+`<div class='lrow'><div class='flips'><button id='fv' aria-label='Flip top and bottom'>${IC_FV}</button><button id='fh' aria-label='Flip left and right'>${IC_FH}</button></div><div class='lays' id='lays'></div></div>`;
     $('#fv').onclick=()=>flip('v');$('#fh').onclick=()=>flip('h');
     const box=$('#lays');
     validLayouts(c.ratio,n).forEach(i=>{
@@ -646,9 +651,9 @@ function buildSheet(){
     box.append(fb);
   }else if(S.tool==='ratio'){
     const isP=PRESETS.includes(c.ratio);
-    h=`<div class='row2' style='margin:0'><div class='chips' style='margin:0;flex:1'>`+
+    h=mh('Aspect ratio','ratio')+`<div class='chips' style='margin:0;flex-wrap:wrap'>`+
       PRESETS.map(r=>`<button class='chip ${c.ratio===r?'on':''}' data-r='${r}'>${r}</button>`).join('')+
-      `<button class='chip ${(!isP||S.custom)?'on':''}' data-r='custom'>Custom</button></div>${swHtml('ratio')}</div>`;
+      `<button class='chip ${(!isP||S.custom)?'on':''}' data-r='custom'>Custom</button></div>`;
     if(S.custom||!isP){const [a,b]=rWH(c.ratio);
       h+=`<div class='cust'><input id='ra' type='number' inputmode='decimal' min='1' value='${a}'> : <input id='rb' type='number' inputmode='decimal' min='1' value='${b}'><span class='hint'>width : height</span></div>`}
     sh.innerHTML=h;bindAll(sh);
@@ -661,19 +666,19 @@ function buildSheet(){
       ra.oninput=rb.oninput=f;ra.onfocus=rb.onfocus=pushUndo}
   }else if(S.tool==='fit'){
     const s=c.slots[S.sel]||c.slots[0];
-    sh.innerHTML=`<div class='row2' style='margin:0'><div class='seg' id='fseg' style='width:170px'><button data-f='0' class='${s&&!s.fit?'on':''}'>Fill</button><button data-f='1' class='${s&&s.fit?'on':''}'>Fit</button></div><button class='chip' id='fall'>Apply to all</button></div>`;
+    sh.innerHTML=mh('Photo fit',null,`<button class='chip' id='fall'>Apply to all photos</button>`)+`<div class='seg' id='fseg'><button data-f='0' class='${s&&!s.fit?'on':''}'>Fill</button><button data-f='1' class='${s&&s.fit?'on':''}'>Fit</button></div><div class='hint' style='margin-top:10px'>Tap a photo to choose it. Double-tap a photo to switch Fill and Fit.</div>`;
     sh.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
       if(!s)return;pushUndo();s.fit=b.dataset.f==='1';s.zoom=1;s.ox=0;s.oy=0;buildSheet();render()});
     $('#fall').onclick=()=>{
       if(!s)return;pushUndo();c.slots.forEach(q=>{q.fit=s.fit;q.zoom=1;q.ox=0;q.oy=0});render()};
   }else if(S.tool==='gaps'){
     const G=geom(c,cv.width,cv.height),gps=c.free?[]:G.divs,gpv=k=>c.gp&&c.gp[k]!=null?c.gp[k]:eff(c,'gap');
+    h=mh('Gaps and border','bg');
     if(gps.length){
-      h=slider('All gaps','gap',0,10,0.5,eff(c,'gap'),swHtml('bg'));
-      const ph=`<span class='swph'></span>`;
-      gps.forEach((d,i)=>{h+=`<label class='sl'><span>Gap ${i+1}</span><input type='range' data-k='gp' data-gk='${d.key}' min='0' max='10' step='0.5' value='${gpv(d.key)}'><b>${gpv(d.key)}</b>${ph}</label>`});
-      h+=slider('Border','border',0,15,0.5,eff(c,'border'),ph)+slider('Corners','radius',0,10,0.5,eff(c,'radius')||0,ph);
-    }else h=slider('Border','border',0,15,0.5,eff(c,'border'),swHtml('bg'))+slider('Corners','radius',0,10,0.5,eff(c,'radius')||0,`<span class='swph'></span>`);
+      h+=slider('All gaps','gap',0,10,0.5,eff(c,'gap'));
+      gps.forEach((d,i)=>{h+=`<label class='sl'><span>Gap ${i+1}</span><input type='range' data-k='gp' data-gk='${d.key}' min='0' max='10' step='0.5' value='${gpv(d.key)}'><b>${gpv(d.key)}</b></label>`});
+    }
+    h+=slider('Border','border',0,15,0.5,eff(c,'border'))+slider('Corners','radius',0,10,0.5,eff(c,'radius')||0);
     sh.innerHTML=h;bindAll(sh);
     let ht;const hl=v=>{clearTimeout(ht);if(S.gapHl!==v){S.gapHl=v;render()}};
     const unhl=()=>{clearTimeout(ht);ht=setTimeout(()=>{S.gapHl=null;render()},450)};
@@ -691,9 +696,9 @@ function buildSheet(){
     });
   }else if(S.tool==='color'){
     const cc=eff(c,'color'),inPal=SWATCHES.some(s=>s.toLowerCase()===cc.toLowerCase());
-    sh.innerHTML=`<div class='row2' style='margin:0'><div class='sws' style='flex:1 1 0;min-width:0;margin:0'>`+
+    sh.innerHTML=mh('Background','color')+`<div class='swgrid'>`+
       SWATCHES.map(s=>`<button class='sw ${cc.toLowerCase()===s.toLowerCase()?'on':''}' data-c='${s}' style='background:${s}'></button>`).join('')+
-      `<label class='sw cus ${inPal?'':'filled on'}' style='${inPal?'':'background:'+cc}'>${inPal?IC_PLUS:''}<input type='color' value='${cc}'></label></div>${swHtml('color')}</div>`;
+      `<label class='sw cus ${inPal?'':'filled on'}' style='${inPal?'':'background:'+cc}'>${inPal?IC_PLUS:''}<input type='color' value='${cc}'></label></div>`;
     bindAll(sh);
     sh.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{pushUndo();setVal('color',b.dataset.c,'color');buildSheet();render()});
     const pi=sh.querySelector('input[type=color]');
@@ -701,7 +706,7 @@ function buildSheet(){
     pi.onchange=()=>buildSheet();
   }else if(S.tool==='text'){
     if(!S.editKey){
-      sh.innerHTML=`<button class='chip' id='addt'>+ Add text</button>`;
+      sh.innerHTML=mh('Text')+`<button class='chip' id='addt'>+ Add text</button><div class='hint' style='margin-top:10px'>Or tap a T+ dot on the picture to put text in a gap or the bottom margin. Tap a text to edit it.</div>`;
       $('#addt').onclick=addText;
     }else{
       const k=S.editKey,t=c.texts[k]||(c.texts[k]=newText(''));
