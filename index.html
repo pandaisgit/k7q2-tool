@@ -10,8 +10,8 @@
 <meta name='theme-color' content='#f5f5f7'>
 <title>Collage</title>
 <style>
-:root{--bg:#f5f5f7;--panel:rgba(255,255,255,.82);--text:#111;--muted:#8a8a8e;--line:rgba(0,0,0,.08);--accent:#0a84ff;--chip:#e8e8ed;--stage:#ececf0}
-[data-theme=dark]{--bg:#000;--panel:rgba(28,28,30,.82);--text:#f2f2f7;--muted:#8e8e93;--line:rgba(255,255,255,.1);--chip:#2c2c2e;--stage:#111113}
+:root{--bg:#f5f5f7;--panel:rgba(255,255,255,.82);--glass:rgba(248,248,250,.4);--gedge:rgba(255,255,255,.6);--gchip:rgba(255,255,255,.55);--text:#111;--muted:#8a8a8e;--line:rgba(0,0,0,.08);--accent:#0a84ff;--chip:#e8e8ed;--stage:#ececf0}
+[data-theme=dark]{--bg:#000;--panel:rgba(28,28,30,.82);--glass:rgba(36,36,40,.4);--gedge:rgba(255,255,255,.16);--gchip:rgba(255,255,255,.14);--text:#f2f2f7;--muted:#8e8e93;--line:rgba(255,255,255,.1);--chip:#2c2c2e;--stage:#111113}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:15px/1.3 -apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
@@ -47,7 +47,10 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .bd{display:none}
 .bd2{display:grid}
 .th.add{display:grid;place-items:center;font-size:26px;color:var(--muted)}
-#sheet{display:none;padding:10px 14px 10px;background:var(--panel);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:1px solid var(--line)}
+#dock{position:relative;flex:none}
+#dock.menu>.crow,#dock.menu>#tray{visibility:hidden}
+#sheet{display:none;position:absolute;left:6px;right:6px;bottom:4px;z-index:20;max-height:62vh;overflow-y:auto;padding:10px 12px;border-radius:20px;background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);border:1px solid var(--gedge);box-shadow:0 10px 30px rgba(0,0,0,.18),inset 0 1px 0 var(--gedge)}
+#sheet .chip,#sheet .seg,#sheet .tg button,#sheet .flips button,#sheet .ti{background:var(--gchip)}
 .lbl,.hint{color:var(--muted);font-size:12px}
 .chips{display:flex;gap:8px;overflow-x:auto;margin-top:8px;scrollbar-width:none}
 .chip{flex:none;padding:8px 14px;border-radius:16px;background:var(--chip)}
@@ -146,7 +149,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 
 <section class='screen' id='s-build'>
   <div id='stage'><canvas id='cv'></canvas></div>
-  <div class='crow ui' id='crow'>
+  <div id='dock' class='ui'>
+  <div class='crow' id='crow'>
     <button class='sm' id='prev' aria-label='Previous'><svg viewBox='0 0 24 24'><path d='M15 5l-7 7 7 7'/></svg></button>
     <div id='cb'><span id='cnt'>1 / 1</span><span id='left'></span></div>
     <button class='sm' id='next' aria-label='Next'><svg viewBox='0 0 24 24'><path d='M9 5l7 7-7 7'/></svg></button>
@@ -157,8 +161,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
     <button class='sm' id='rev' aria-label='All collages'><svg viewBox='0 0 24 24'><rect x='4' y='4' width='7' height='7' rx='1'/><rect x='13' y='4' width='7' height='7' rx='1'/><rect x='4' y='13' width='7' height='7' rx='1'/><rect x='13' y='13' width='7' height='7' rx='1'/></svg></button>
     <button class='sm' id='eye' aria-label='Full screen preview'><svg viewBox='0 0 24 24'><path d='M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z'/><circle cx='12' cy='12' r='3'/></svg></button>
   </div>
-  <div id='tray' class='ui'></div>
-  <div id='sheet' class='ui'></div>
+  <div id='tray'></div>
+  <div id='sheet'></div>
+  </div>
   <div class='tools ui' id='tools'>
     <button data-a='undo' aria-label='Undo'><svg viewBox='0 0 24 24'><path d='M9 14L4 9l5-5'/><path d='M4 9h10a6 6 0 010 12h-3'/></svg></button>
     <button data-a='redo' aria-label='Redo'><svg viewBox='0 0 24 24'><path d='M15 14l5-5-5-5'/><path d='M20 9H10a6 6 0 000 12h3'/></svg></button>
@@ -567,12 +572,12 @@ function flip(axis){
 }
 function buildSheet(){
   const sh=$('#sheet'),c=cur();
-  $('#tray').style.display=S.tool?'none':'flex';
+  $('#dock').classList.toggle('menu',!!S.tool);
   if(!S.tool){sh.style.display='none';sh.innerHTML='';return}
   sh.style.display='block';let h='';
   if(S.tool==='layout'){
     const n=c.ids.length;
-    if(n<2){sh.innerHTML='';return}
+    if(n<2){sh.innerHTML='';sh.style.display='none';return}
     sh.innerHTML=`<div class='lrow'><div class='flips'><button id='fv' aria-label='Flip top and bottom'>${IC_FV}</button><button id='fh' aria-label='Flip left and right'>${IC_FH}</button></div><div class='lays' id='lays'></div></div>`;
     $('#fv').onclick=()=>flip('v');$('#fh').onclick=()=>flip('h');
     const box=$('#lays');
@@ -685,6 +690,13 @@ function addText(){
   c.texts[key]=newText('Text');S.editKey=key;buildSheet();
   const i=$('#ti');if(i){i.focus();i.select()}render();
 }
+function closeMenu(){
+  if(!S.tool)return;
+  if(S.editKey)closeEd();
+  S.tool=null;S.editKey=null;S.guides=[];lastTap=null;
+  const a=document.activeElement;if(a&&a.blur)a.blur();
+  updNav();buildSheet();render();
+}
 function setTool(a){
   if(S.editKey)closeEd();
   S.tool=S.tool===a?null:a;S.editKey=null;S.guides=[];
@@ -774,7 +786,8 @@ cv.addEventListener('pointerdown',e=>{
   const c=cur();
   if(ptrs.size===1){
     const hit=hitTest(cpt(e));
-    gs={hit,mode:'tap',sx:e.clientX,sy:e.clientY,timer:null,pushed:false,ax:0,ay:0,tp:false};
+    const wasSel=hit.i!=null&&hit.i===S.sel;
+    gs={hit,wasSel,mode:'tap',sx:e.clientX,sy:e.clientY,timer:null,pushed:false,ax:0,ay:0,tp:false};
     S.touch=true;
     if(hit.type==='slot'){
       S.sel=hit.i;
@@ -897,10 +910,13 @@ function endPtr(e,cancel){
     const h=gs.hit;
     if(h.type==='slot'){
       const now=Date.now();
-      if(S.tool==='layout'){S.sel=h.i}
+      if(S.tool==='fit'&&!gs.wasSel){S.sel=h.i;buildSheet()}
+      else if(S.tool)closeMenu();
       else if(lastTap&&lastTap.i===h.i&&now-lastTap.t<320){lastTap=null;toggleFit(h.i)}
-      else{lastTap={i:h.i,t:now};S.sel=h.i;if(S.tool==='fit')buildSheet()}
+      else{lastTap={i:h.i,t:now};S.sel=h.i}
     }else if(h.type==='text'){lastTap=null;openEditor(h.key)}
+    else if(h.type==='box'){if(gs.wasSel)closeMenu()}
+    else if(h.type==='none'){lastTap=null;closeMenu()}
     else lastTap=null;
   }else if(gs.mode==='swap'){
     const t=S.hl,a=gs.hit.i;
@@ -928,7 +944,7 @@ cv.addEventListener('wheel',e=>{
   setZoom(s,z,zi.zmin);render();
 },{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
-$('#stage').addEventListener('click',()=>{if(S.clean)setClean(false)});
+$('#stage').addEventListener('click',e=>{if(S.clean)setClean(false);else if(e.target.id==='stage')closeMenu()});
 
 /* storage */
 let dbp=null;
