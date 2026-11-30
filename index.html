@@ -242,13 +242,13 @@ const IC_FH=`<svg viewBox='0 0 24 24'><path d='M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 
 const IC_RESET=`<svg viewBox='0 0 24 24'><path d='M4 12a8 8 0 108-8 8.6 8.6 0 00-6 2.5L4 8.5'/><path d='M4 4v4.5h4.5'/></svg>`;
 const IC_TRASH=`<svg viewBox='0 0 24 24'><path d='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'/></svg>`;
 const IC_PLUS=`<svg viewBox='0 0 24 24'><path d='M12 5v14M5 12h14'/></svg>`;
-const S={photos:[],collages:[],cur:0,sel:0,tool:null,editKey:null,gapHl:null,custom:false,undo:[],redo:[],hl:null,files:null,clean:false,touch:false,guides:[],all:{ratio:true,bg:true,color:true},ls:{font:0,size:0.8,bold:false,italic:false,color:null},g:{ratio:'9:16',border:5,gap:3,color:'#ffffff'}};
+const S={photos:[],collages:[],cur:0,sel:0,tool:null,editKey:null,gapHl:null,custom:false,undo:[],redo:[],hl:null,files:null,clean:false,touch:false,guides:[],all:{ratio:true,bg:true,color:true},ls:{font:0,size:0.8,bold:false,italic:false,color:null},g:{ratio:'9:16',border:5,gap:3,color:'#ffffff',radius:0}};
 let K=1;
 const cur=()=>S.collages[S.cur];
 const eff=(c,k)=>c[k]!=null?c[k]:S.g[k];
 const rWH=r=>{const [a,b]=String(r).split(':').map(Number);return [a>0?a:1,b>0?b:1]};
 const defSlot=()=>({fit:false,zoom:1,ox:0,oy:0});
-const newCollage=r=>({ids:[],slots:[],layout:null,ratio:r||S.g.ratio,border:null,gap:null,color:null,texts:{},w:{},gp:{},free:null,fn:0,fh:false,fv:false});
+const newCollage=r=>({ids:[],slots:[],layout:null,ratio:r||S.g.ratio,border:null,gap:null,radius:null,color:null,texts:{},w:{},gp:{},free:null,fn:0,fh:false,fv:false});
 const newText=s=>({s,size:S.ls.size,font:S.ls.font,bold:S.ls.bold,italic:S.ls.italic,color:S.ls.color,rot:0,dx:0,dy:0});
 const txt=(c,k)=>{const t=c.texts[k];return t&&t.s?t:null};
 const usesOf=id=>S.collages.reduce((n,c)=>n+(c.ids.includes(id)?1:0),0);
@@ -354,6 +354,7 @@ function draw(cv,c,srcs,ui){
   const W=cv.width,H=cv.height,x=cv.getContext('2d'),col=eff(c,'color');
   x.fillStyle=col;x.fillRect(0,0,W,H);
   const G=geom(c,W,H);
+  const rad=(eff(c,'radius')||0)/100*W;
   G.slots.forEach((r,i)=>{
     const src=srcs[c.ids[i]];if(!src)return;const s=c.slots[i];
     const iw=src.naturalWidth||src.width,ih=src.naturalHeight||src.height;
@@ -362,7 +363,7 @@ function draw(cv,c,srcs,ui){
     const dw=iw*sc,dh=ih*sc;
     const dx=r.x+(r.w-dw)/2+s.ox*Math.max(0,dw-r.w)/2;
     const dy=r.y+(r.h-dh)/2+s.oy*Math.max(0,dh-r.h)/2;
-    x.save();x.beginPath();x.rect(r.x,r.y,r.w,r.h);x.clip();
+    x.save();x.beginPath();if(rad>0)x.roundRect(r.x,r.y,r.w,r.h,Math.min(rad,r.w/2,r.h/2));else x.rect(r.x,r.y,r.w,r.h);x.clip();
     x.drawImage(src,dx,dy,dw,dh);x.restore();
   });
   const auto=lum(col)>0.55?'#111111':'#ffffff';
@@ -563,8 +564,8 @@ function bindAll(sh){
     if(!i.checked)return;
     pushUndo();
     if(grp==='ratio'){S.g.ratio=c.ratio;S.collages.forEach(q=>q.ratio=c.ratio)}
-    else if(grp==='bg'){S.g.border=eff(c,'border');S.g.gap=eff(c,'gap');const n=c.ids.length,li=effLayout(c);
-      S.collages.forEach(q=>{q.border=null;q.gap=null;if(q!==c)q.gp=(!c.free&&!q.free&&q.ids.length===n&&effLayout(q)===li)?{...(c.gp||{})}:{}})}
+    else if(grp==='bg'){S.g.border=eff(c,'border');S.g.gap=eff(c,'gap');S.g.radius=eff(c,'radius')||0;const n=c.ids.length,li=effLayout(c);
+      S.collages.forEach(q=>{q.border=null;q.gap=null;q.radius=null;if(q!==c)q.gp=(!c.free&&!q.free&&q.ids.length===n&&effLayout(q)===li)?{...(c.gp||{})}:{}})}
     else{S.g.color=eff(c,'color');S.collages.forEach(q=>q.color=null)}
     refresh();
   });
@@ -652,13 +653,13 @@ function buildSheet(){
       h=slider('All gaps','gap',0,10,0.5,eff(c,'gap'),swHtml('bg'));
       const ph=`<span class='swph'></span>`;
       gps.forEach((d,i)=>{h+=`<label class='sl'><span>Gap ${i+1}</span><input type='range' data-k='gp' data-gk='${d.key}' min='0' max='10' step='0.5' value='${gpv(d.key)}'><b>${gpv(d.key)}</b>${ph}</label>`});
-      h+=slider('Border','border',0,15,0.5,eff(c,'border'),ph);
-    }else h=slider('Border','border',0,15,0.5,eff(c,'border'),swHtml('bg'));
+      h+=slider('Border','border',0,15,0.5,eff(c,'border'),ph)+slider('Corners','radius',0,10,0.5,eff(c,'radius')||0,ph);
+    }else h=slider('Border','border',0,15,0.5,eff(c,'border'),swHtml('bg'))+slider('Corners','radius',0,10,0.5,eff(c,'radius')||0,`<span class='swph'></span>`);
     sh.innerHTML=h;bindAll(sh);
     let ht;const hl=v=>{clearTimeout(ht);if(S.gapHl!==v){S.gapHl=v;render()}};
     const unhl=()=>{clearTimeout(ht);ht=setTimeout(()=>{S.gapHl=null;render()},450)};
     sh.querySelectorAll('input[type=range]').forEach(i=>{
-      const k=i.dataset.k,tag=k==='gp'?i.dataset.gk:k==='gap'?'all':'border';
+      const k=i.dataset.k,tag=k==='gp'?i.dataset.gk:k==='gap'?'all':k==='border'?'border':null;
       i.onpointerdown=()=>{pushUndo();hl(tag)};
       i.onpointerup=i.onpointercancel=i.onchange=unhl;
       i.oninput=()=>{
