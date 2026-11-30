@@ -172,6 +172,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 #askcard .qb button{flex:1;justify-content:center;text-align:center;padding:12px;font-size:16px;border-top:0}
 #askcard .qb button+button{border-left:.5px solid var(--line);font-weight:600;color:var(--accent)}
 #askcard .qb button.danger{color:#ff3b30}
+#askcard.bare .q,#askcard.bare .qs{display:none}
+#askcard.bare .qb{flex-direction:column-reverse;border-top:0}
+#askcard.bare .qb button+button{border-left:0;border-bottom:.5px solid var(--line)}
+#askcard.bare .qb button:not(#askok){font-weight:400}
 @keyframes popin{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
 input[type=range]::-webkit-slider-thumb{transition:transform .15s}
 input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
@@ -1202,7 +1206,7 @@ $('#over').onclick=()=>{
 };
 let askFn=null;
 function ask(title,sub,label,danger,fn){
-  $('#ask .q').textContent=title;$('#ask .qs').textContent=sub||'';
+  $('#ask .q').textContent=title||'';$('#ask .qs').textContent=sub||'';$('#askcard').classList.toggle('bare',!title);
   const ok=$('#askok');ok.textContent=label;ok.classList.toggle('danger',!!danger);
   const r=$('#crow').getBoundingClientRect();$('#askcard').style.bottom=(innerHeight-r.top+6)+'px';
   askFn=fn;$('#ask').classList.add('on');
@@ -1214,7 +1218,7 @@ $('#askok').onclick=()=>{const f=askFn;askClose();if(f)f()};
 $('#dup').onclick=()=>{
   closeMenu();
   if(!cur().ids.length){toast('Add photos to this collage first');return}
-  ask('Duplicate this collage?','A copy is added right after it.','Duplicate',false,()=>{
+  ask('','','Duplicate collage',false,()=>{
     pushUndo();const cp=JSON.parse(JSON.stringify(cur()));S.collages.splice(S.cur+1,0,cp);S.cur++;S.sel=0;refresh();toast('Duplicated')});
 };
 $('#act').addEventListener('click',e=>{
