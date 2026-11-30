@@ -47,7 +47,7 @@ img.panda{width:min(56vw,230px);height:auto;display:block;pointer-events:none;-w
 .hero:active{transform:scale(.97)}
 .hero:disabled{pointer-events:none}
 #area{position:relative;margin:0 8px}
-#tray{max-height:min(40vh,206px);display:none;margin-bottom:2px;border-radius:24px;padding:12px;background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.1) 45%),var(--panel2);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);border:.5px solid var(--gedge);box-shadow:0 12px 32px rgba(0,0,0,.16),inset 0 1px 0 var(--spec);grid-template-columns:repeat(auto-fill,minmax(54px,1fr));grid-auto-rows:max-content;gap:7px;overflow-y:auto;overscroll-behavior:contain;padding:5px 4px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#tray{max-height:min(34vh,190px);display:none;margin-bottom:2px;border-radius:22px;padding:10px;background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.1) 45%),var(--panel2);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);border:.5px solid var(--gedge);box-shadow:0 12px 32px rgba(0,0,0,.16),inset 0 1px 0 var(--spec);grid-template-columns:repeat(auto-fill,minmax(54px,1fr));grid-auto-rows:max-content;gap:7px;overflow-y:auto;overscroll-behavior:contain;padding:5px 4px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 #tray::-webkit-scrollbar{display:none}
 .th{aspect-ratio:1;border-radius:12px;overflow:hidden;position:relative;background:var(--chip)}
 .th img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
@@ -60,25 +60,25 @@ img.panda{width:min(56vw,230px);height:auto;display:block;pointer-events:none;-w
 .th.add{display:grid;place-items:center;font-size:26px;color:var(--muted)}
 #dock{position:relative;flex:none}
 #dock.photos #tray{display:grid;animation:glassin .26s cubic-bezier(.2,.9,.3,1.15)}
-#sheet{display:none;position:relative;z-index:20;max-height:min(50vh,330px);margin-bottom:2px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 16px 16px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.1) 45%),var(--panel2);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);border:.5px solid var(--gedge);box-shadow:0 12px 32px rgba(0,0,0,.16),inset 0 1px 0 var(--spec),inset 0 -1px 0 rgba(255,255,255,.1);transform-origin:50% 100%}
-#sheet{-webkit-mask-image:linear-gradient(#000 calc(100% - 10px),transparent);mask-image:linear-gradient(#000 calc(100% - 10px),transparent);padding-bottom:16px}
+#sheet{display:none;position:relative;z-index:20;max-height:min(50vh,330px);margin-bottom:2px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:10px 12px 12px;border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.1) 45%),var(--panel2);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);border:.5px solid var(--gedge);box-shadow:0 12px 32px rgba(0,0,0,.16),inset 0 1px 0 var(--spec),inset 0 -1px 0 rgba(255,255,255,.1);transform-origin:50% 100%}
+#sheet{-webkit-mask-image:linear-gradient(#000 calc(100% - 8px),transparent);mask-image:linear-gradient(#000 calc(100% - 8px),transparent);padding-bottom:12px}
 @media(max-width:360px){.crow{gap:3px;padding-left:4px;padding-right:4px}.crow .sm{width:26px;height:26px}.crow .sm svg{width:14px;height:14px}#cb{min-width:40px}}
 #sheet.in{animation:glassin .26s cubic-bezier(.2,.9,.3,1.15)}
 @keyframes glassin{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
 #sheet .chip,#sheet .seg,#sheet .tg button,#sheet .flips button,#sheet .ti,#sheet .sm{background:var(--gchip)}
 #sheet .chip.on,#sheet .tg button.on,.chip.on{background:rgba(10,132,255,.14);color:var(--accent);box-shadow:inset 0 0 0 1px rgba(10,132,255,.35)}
-.mh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-2px 2px 8px;min-height:26px}
+.mh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-2px 2px 6px;min-height:22px}
 .mh b{font-size:14px;font-weight:600}
 .mh .swt{font-size:13px}
-.swgrid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px 7px;padding:4px}
+.swgrid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px 7px;padding:3px}
 .swgrid .sw{margin:0;width:auto;height:auto;aspect-ratio:1;border-radius:50%;border:0;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.16)}
 .swgrid .sw.auto{background:conic-gradient(from 45deg,#111 0 50%,#fff 50% 100%)}
 .swgrid .sw.cus{border:1.2px dashed var(--muted);box-shadow:none}
 .swgrid .sw.cus.filled{border:0;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.16)}
 .lbl,.hint{color:var(--muted);font-size:12px}
-.chips{display:flex;gap:8px;overflow-x:auto;margin-top:8px;scrollbar-width:none}
-.chip{flex:none;padding:7px 13px;border-radius:15px;background:var(--chip);font-size:14px}
-.chip.sm2{padding:6px 12px;font-size:14px}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-top:6px;scrollbar-width:none}
+.chip{flex:none;padding:6px 12px;border-radius:15px;background:var(--chip);font-size:14px}
+.chip.sm2{padding:5px 11px;font-size:13.5px}
 .cust{margin-top:10px;display:flex;align-items:center;gap:8px}
 .cust input{width:70px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--text);font:inherit;text-align:center}
 .seg{display:flex;background:var(--chip);border-radius:9px;padding:2px}
@@ -111,13 +111,13 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .sw.cus input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
 .row2{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
 .trw{gap:6px}
-.sl.trz{gap:6px;margin-top:8px}
+.sl.trz{gap:6px;margin-top:6px}
 .sl.trz>span.tg{width:auto;display:flex;gap:4px}
 .sl.trz .tg button{width:30px;height:30px;border-radius:15px}
 .sl.trz b{width:30px}
 .trw .sws{flex:0 1 auto;min-width:0}
 .lnk{color:var(--accent);font-size:14px}
-.ti{width:100%;margin-top:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:var(--text);font:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
+.ti{width:100%;margin-top:0;padding:8px 11px;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:var(--text);font:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
 .tg{display:flex;gap:6px}
 .tg button{width:32px;height:32px;border-radius:16px;background:var(--chip)}
 .tg button.on{background:var(--accent);color:#fff}
@@ -679,7 +679,7 @@ function _buildSheet(sh,c){
   if(S.tool==='layout'){
     const n=c.ids.length;
     if(n<2){sh.innerHTML='';sh.style.display='none';return}
-    sh.innerHTML=mh('Layout')+`<div class='lrow'><div class='flips'><button id='fv' aria-label='Flip top and bottom'>${IC_FV}</button><button id='fh' aria-label='Flip left and right'>${IC_FH}</button></div><div class='lays' id='lays'></div></div>`;
+    sh.innerHTML=`<div class='lrow'><div class='flips'><button id='fv' aria-label='Flip top and bottom'>${IC_FV}</button><button id='fh' aria-label='Flip left and right'>${IC_FH}</button></div><div class='lays' id='lays'></div></div>`;
     $('#fv').onclick=()=>flip('v');$('#fh').onclick=()=>flip('h');
     const box=$('#lays');
     validLayouts(c.ratio,n).forEach(i=>{
@@ -694,11 +694,11 @@ function _buildSheet(sh,c){
     box.append(fb);
   }else if(S.tool==='ratio'){
     const isP=PRESETS.includes(c.ratio);
-    h=mh('Aspect ratio','ratio')+`<div class='chips' style='margin:0;flex-wrap:wrap'>`+
+    h=`<div class='chips' style='margin:0;flex-wrap:wrap;row-gap:6px;align-items:center'>`+
       PRESETS.map(r=>`<button class='chip ${c.ratio===r?'on':''}' data-r='${r}'>${r}</button>`).join('')+
-      `<button class='chip ${(!isP||S.custom)?'on':''}' data-r='custom'>Custom</button></div>`;
+      `<button class='chip ${(!isP||S.custom)?'on':''}' data-r='custom'>Custom</button><span style='margin-left:auto'>${swHtml('ratio')}</span></div>`;
     if(S.custom||!isP){const [a,b]=rWH(c.ratio);
-      h+=`<div class='cust'><input id='ra' type='number' inputmode='decimal' min='1' value='${a}'> : <input id='rb' type='number' inputmode='decimal' min='1' value='${b}'><span class='hint'>width : height</span></div>`}
+      h+=`<div class='cust'><input id='ra' type='number' inputmode='decimal' min='1' value='${a}'> : <input id='rb' type='number' inputmode='decimal' min='1' value='${b}'></div>`}
     sh.innerHTML=h;bindAll(sh);
     sh.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{
       if(b.dataset.r==='custom'){S.custom=true;buildSheet();return}
@@ -709,7 +709,7 @@ function _buildSheet(sh,c){
       ra.oninput=rb.oninput=f;ra.onfocus=rb.onfocus=pushUndo}
   }else if(S.tool==='fit'){
     const s=c.slots[S.sel]||c.slots[0];
-    sh.innerHTML=mh('Photo fit',null,`<button class='chip' id='fall'>Apply to all photos</button>`)+`<div class='seg' id='fseg'><button data-f='0' class='${s&&!s.fit?'on':''}'>Fill</button><button data-f='1' class='${s&&s.fit?'on':''}'>Fit</button></div><div class='hint' style='margin-top:10px'>Tap a photo to choose it. Double-tap a photo to switch Fill and Fit.</div>`;
+    sh.innerHTML=`<div style='display:flex;gap:8px;align-items:center'><div class='seg' id='fseg' style='flex:1'><button data-f='0' class='${s&&!s.fit?'on':''}'>Fill</button><button data-f='1' class='${s&&s.fit?'on':''}'>Fit</button></div><button class='chip' id='fall'>Apply to all</button></div>`;
     sh.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
       if(!s)return;pushUndo();s.fit=b.dataset.f==='1';s.zoom=1;s.ox=0;s.oy=0;buildSheet();render()});
     $('#fall').onclick=()=>{
@@ -723,7 +723,7 @@ function _buildSheet(sh,c){
     const bv=k=>c.bd&&c.bd[k]!=null?c.bd[k]:eff(c,'border');
     const val=P==='all'?eff(c,'gap'):P==='border'?eff(c,'border'):P==='radius'?(eff(c,'radius')||0):P[0]==='b'&&P.length===2?bv(P[1]):(c.gp&&c.gp[P]!=null?c.gp[P]:eff(c,'gap'));
     const max=P==='border'?15:P[0]==='b'&&P.length===2?25:10;
-    sh.innerHTML=mh(name,'bg')+`<label class='sl' style='margin:0 0 10px'><span>Size</span><input type='range' id='gpsl' min='0' max='${max}' step='0.5' value='${val}'><b>${val}</b></label>`+
+    sh.innerHTML=`<div class='sl' style='margin:0 0 8px'><input type='range' id='gpsl' min='0' max='${max}' step='0.5' value='${val}' aria-label='${name}'><b>${val}</b>${swHtml('bg')}</div>`+
       `<div class='chips' style='flex-wrap:wrap;margin-top:0;row-gap:7px'>`+parts.map(([k,l])=>`<button class='chip sm2 ${k===P?'on':''}' data-part='${k}'>${l}</button>`).join('')+`</div>`;
     bindAll(sh);
     const tag=P==='radius'?null:P;
@@ -743,7 +743,7 @@ function _buildSheet(sh,c){
       i.nextElementSibling.textContent=i.value;render()};
   }else if(S.tool==='color'){
     const cc=eff(c,'color'),inPal=SWATCHES.some(s=>s.toLowerCase()===cc.toLowerCase());
-    sh.innerHTML=mh('Background','color')+`<div class='swgrid'>`+
+    sh.innerHTML=`<div class='mh' style='justify-content:flex-end'>${swHtml('color')}</div><div class='swgrid'>`+
       SWATCHES.map(s=>`<button class='sw ${cc.toLowerCase()===s.toLowerCase()?'on':''}' data-c='${s}' style='background:${s}' aria-label='${s}'></button>`).join('')+
       `<label class='sw cus ${inPal?'':'filled on'}' style='${inPal?'':'background:'+cc}'>${inPal?IC_PLUS:''}<input type='color' value='${cc}'></label></div>`;
     bindAll(sh);
@@ -753,7 +753,7 @@ function _buildSheet(sh,c){
     pi.onchange=()=>buildSheet();
   }else if(S.tool==='text'){
     if(!S.editKey){
-      sh.innerHTML=mh('Text')+`<button class='chip' id='addt'>+ Add text</button><div class='hint' style='margin-top:10px'>Or tap a gap or the bottom margin on the picture to put text there. Tap a text to edit it.</div>`;
+      sh.innerHTML=`<button class='chip' id='addt'>+ Add text</button>`;
       $('#addt').onclick=addText;
     }else{
       const k=S.editKey,t=c.texts[k]||(c.texts[k]=newText(''));
