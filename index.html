@@ -61,6 +61,8 @@ img.panda{width:min(56vw,230px);height:auto;display:block;pointer-events:none;-w
 #dock{position:relative;flex:none}
 #dock.menu #tray{visibility:hidden}
 #sheet{display:none;position:absolute;inset:0;z-index:20;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 16px 16px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.1) 45%),var(--panel2);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);border:.5px solid var(--gedge);box-shadow:0 12px 32px rgba(0,0,0,.16),inset 0 1px 0 var(--spec),inset 0 -1px 0 rgba(255,255,255,.1);transform-origin:50% 100%}
+#sheet{-webkit-mask-image:linear-gradient(#000 calc(100% - 16px),transparent);mask-image:linear-gradient(#000 calc(100% - 16px),transparent);padding-bottom:22px}
+@media(max-width:360px){.crow{gap:3px;padding-left:4px;padding-right:4px}.crow .sm{width:26px;height:26px}.crow .sm svg{width:14px;height:14px}#cb{min-width:40px}}
 #sheet.in{animation:glassin .26s cubic-bezier(.2,.9,.3,1.15)}
 @keyframes glassin{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
 #sheet .chip,#sheet .seg,#sheet .tg button,#sheet .flips button,#sheet .ti,#sheet .sm{background:var(--gchip)}
@@ -281,7 +283,7 @@ const IC_FH=`<svg viewBox='0 0 24 24'><path d='M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 
 const IC_RESET=`<svg viewBox='0 0 24 24'><path d='M4 12a8 8 0 108-8 8.6 8.6 0 00-6 2.5L4 8.5'/><path d='M4 4v4.5h4.5'/></svg>`;
 const IC_TRASH=`<svg viewBox='0 0 24 24'><path d='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'/></svg>`;
 const IC_PLUS=`<svg viewBox='0 0 24 24'><path d='M12 5v14M5 12h14'/></svg>`;
-const S={photos:[],collages:[],cur:0,sel:0,tool:null,editKey:null,gapHl:null,custom:false,undo:[],redo:[],hl:null,files:null,clean:false,touch:false,guides:[],all:{ratio:true,bg:true,color:true},ls:{v:2,font:0,size:1.2,bold:false,italic:false,color:null,wt:500,up:false,ls:0.12},g:{ratio:'9:16',border:5,gap:3,color:'#ffffff',radius:0}};
+const S={photos:[],collages:[],cur:0,sel:0,tool:null,editKey:null,gapHl:null,gpart:null,custom:false,undo:[],redo:[],hl:null,files:null,clean:false,touch:false,guides:[],all:{ratio:true,bg:true,color:true},ls:{v:2,font:0,size:1.2,bold:false,italic:false,color:null,wt:500,up:false,ls:0.12},g:{ratio:'9:16',border:5,gap:3,color:'#ffffff',radius:0}};
 let K=1;
 const cur=()=>S.collages[S.cur];
 const eff=(c,k)=>c[k]!=null?c[k]:S.g[k];
@@ -704,35 +706,32 @@ function _buildSheet(sh,c){
     $('#fall').onclick=()=>{
       if(!s)return;pushUndo();c.slots.forEach(q=>{q.fit=s.fit;q.zoom=1;q.ox=0;q.oy=0});render()};
   }else if(S.tool==='gaps'){
-    const G=geom(c,cv.width,cv.height),gps=c.free?[]:G.divs,gpv=k=>c.gp&&c.gp[k]!=null?c.gp[k]:eff(c,'gap');
-    h=mh('Gaps and border','bg');
-    if(gps.length){
-      h+=slider('All gaps','gap',0,10,0.5,eff(c,'gap'));
-      gps.forEach((d,i)=>{h+=`<label class='sl'><span>Gap ${i+1}</span><input type='range' data-k='gp' data-gk='${d.key}' min='0' max='10' step='0.5' value='${gpv(d.key)}'><b>${gpv(d.key)}</b></label>`});
-    }
+    // one slider for the chosen part; chips list every part
+    const G=geom(c,cv.width,cv.height),gps=c.free?[]:G.divs;
+    const parts=[...(gps.length?[['all','All gaps']]:[]),...gps.map((d,i)=>[d.key,'Gap '+(i+1)]),['border','Border'],['bt','Top'],['bs','Sides'],['bb','Bottom'],['radius','Corners']];
+    if(!parts.some(p=>p[0]===S.gpart))S.gpart=parts[0][0];
+    const P=S.gpart,name=parts.find(p=>p[0]===P)[1];
     const bv=k=>c.bd&&c.bd[k]!=null?c.bd[k]:eff(c,'border');
-    h+=slider('Border','border',0,15,0.5,eff(c,'border'))+
-      [['t','Top'],['s','Sides'],['b','Bottom']].map(([k,l])=>`<label class='sl'><span>${l}</span><input type='range' data-k='bd' data-bk='${k}' min='0' max='25' step='0.5' value='${bv(k)}'><b>${bv(k)}</b></label>`).join('')+
-      slider('Corners','radius',0,10,0.5,eff(c,'radius')||0);
-    sh.innerHTML=h;bindAll(sh);
+    const val=P==='all'?eff(c,'gap'):P==='border'?eff(c,'border'):P==='radius'?(eff(c,'radius')||0):P[0]==='b'&&P.length===2?bv(P[1]):(c.gp&&c.gp[P]!=null?c.gp[P]:eff(c,'gap'));
+    const max=P==='border'?15:P[0]==='b'&&P.length===2?25:10;
+    sh.innerHTML=mh(name,'bg')+`<label class='sl' style='margin:0 0 10px'><span>Size</span><input type='range' id='gpsl' min='0' max='${max}' step='0.5' value='${val}'><b>${val}</b></label>`+
+      `<div class='chips' style='flex-wrap:wrap;margin-top:0;row-gap:7px'>`+parts.map(([k,l])=>`<button class='chip sm2 ${k===P?'on':''}' data-part='${k}'>${l}</button>`).join('')+`</div>`;
+    bindAll(sh);
+    const tag=P==='radius'?null:P;
     let ht;const hl=v=>{clearTimeout(ht);if(S.gapHl!==v){S.gapHl=v;render()}};
-    const unhl=()=>{clearTimeout(ht);ht=setTimeout(()=>{S.gapHl=null;render()},450)};
-    sh.querySelectorAll('input[type=range]').forEach(i=>{
-      const k=i.dataset.k,tag=k==='gp'?i.dataset.gk:k==='gap'?'all':k==='border'?'border':k==='bd'?'b'+i.dataset.bk:null;
-      i.dataset.tag=tag||'';
-      i.onpointerdown=()=>{pushUndo();hl(tag)};
-      i.onpointerup=i.onpointercancel=i.onchange=unhl;
-      i.oninput=()=>{
-        const v=+i.value;hl(tag);
-        if(k==='gp'){c.gp=c.gp||{};c.gp[i.dataset.gk]=v}
-        else if(k==='bd'){(S.all.bg?S.collages:[c]).forEach(q=>{q.bd=Object.assign({},q.bd,{[i.dataset.bk]:v})})}
-        else{setVal(k,v,'bg');
-          if(k==='border'){(S.all.bg?S.collages:[c]).forEach(q=>q.bd={});
-            sh.querySelectorAll('input[data-k=bd]').forEach(x=>{x.value=v;x.nextElementSibling.textContent=v;paint(x)})}
-          if(k==='gap'){(S.all.bg?S.collages:[c]).forEach(q=>q.gp={});
-            sh.querySelectorAll('input[data-k=gp]').forEach(x=>{x.value=v;x.nextElementSibling.textContent=v;paint(x)})}}
-        i.nextElementSibling.textContent=i.value;render()};
-    });
+    const unhl=()=>{clearTimeout(ht);ht=setTimeout(()=>{S.gapHl=null;render()},700)};
+    sh.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{S.gpart=b.dataset.part;buildSheet();const t=S.gpart==='radius'?null:S.gpart;S.gapHl=t;render();unhl()});
+    const i=$('#gpsl');
+    i.onpointerdown=()=>{pushUndo();hl(tag)};
+    i.onpointerup=i.onpointercancel=i.onchange=unhl;
+    i.oninput=()=>{
+      const v=+i.value,all=S.all.bg?S.collages:[c];hl(tag);
+      if(P==='all'){setVal('gap',v,'bg');all.forEach(q=>q.gp={})}
+      else if(P==='border'){setVal('border',v,'bg');all.forEach(q=>q.bd={})}
+      else if(P==='radius')setVal('radius',v,'bg');
+      else if(P[0]==='b'&&P.length===2)all.forEach(q=>{q.bd=Object.assign({},q.bd,{[P[1]]:v})});
+      else{c.gp=c.gp||{};c.gp[P]=v}
+      i.nextElementSibling.textContent=i.value;render()};
   }else if(S.tool==='color'){
     const cc=eff(c,'color'),inPal=SWATCHES.some(s=>s.toLowerCase()===cc.toLowerCase());
     sh.innerHTML=mh('Background','color')+`<div class='swgrid'>`+
@@ -804,10 +803,8 @@ function addText(){
   const i=$('#ti');if(i){i.focus();i.select()}render();
 }
 function pickGap(tag){
-  S.gapHl=tag;render();
-  const i=document.querySelector(`#sheet input[data-tag="${tag}"]`);if(!i)return;
-  const row=i.closest('.sl');row.scrollIntoView({block:'nearest',behavior:'smooth'});
-  document.querySelectorAll('#sheet .sl.on').forEach(r=>r.classList.remove('on'));row.classList.add('on');
+  S.gpart=tag;buildSheet();S.gapHl=tag;render();
+  clearTimeout(pickGap.t);pickGap.t=setTimeout(()=>{S.gapHl=null;render()},900);
 }
 function closeMenu(){
   if(!S.tool)return;
