@@ -10,6 +10,7 @@
 <meta name='theme-color' content='#f5f5f7'>
 <title>Collage</title>
 <link rel='apple-touch-icon' href='apple-touch-icon.png'>
+<link rel='manifest' href='manifest.webmanifest'>
 <link rel='icon' type='image/png' sizes='192x192' href='icon-192.png'>
 <style>
 :root{--bg:#f5f5f7;--panel:rgba(255,255,255,.82);--glass:rgba(248,248,250,.4);--gedge:rgba(255,255,255,.6);--gchip:rgba(255,255,255,.55);--glass2:rgba(246,246,248,.74);--text:#111;--muted:#8a8a8e;--line:rgba(0,0,0,.08);--accent:#0a84ff;--chip:#e8e8ed;--stage:#ececf0}
@@ -1183,6 +1184,7 @@ $('#theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'
 new ResizeObserver(()=>{if(S.collages.length)render()}).observe($('#stage'));
 addEventListener('resize',()=>{if(S.collages.length)render()});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 restore();
 })();
 </script>
