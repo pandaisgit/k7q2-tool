@@ -1,5 +1,5 @@
 // Network-first: always try the network so updates are never stuck; the cache is only an offline fallback.
-const C='collage-v1';
+const C='collage-v2';
 self.addEventListener('install',e=>{
   self.skipWaiting();
   e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./apple-touch-icon.png','./manifest.webmanifest'])).catch(()=>{}));
