@@ -79,14 +79,14 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 .sw{flex:none;width:34px;height:34px;border-radius:17px;border:1px solid var(--line);position:relative}
 .sw.s{width:28px;height:28px;border-radius:14px}
 .sw.on{outline:3px solid var(--accent);outline-offset:2px}
-.sw.cust{border:1.5px dashed var(--muted);display:grid;place-items:center;color:var(--muted);overflow:hidden}
-.sw.cust svg{width:15px;height:15px}
-.sw.cust.filled{border:1px solid var(--line)}
-.sw.cust input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.sw.cus{border:1.5px dashed var(--muted);display:grid;place-items:center;color:var(--muted);overflow:hidden}
+.sw.cus svg{width:15px;height:15px}
+.sw.cus.filled{border:1px solid var(--line)}
+.sw.cus input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
 .row2{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
-.lk2{display:flex;gap:16px}
+.trw{gap:6px}
+.trw .sws{flex:0 1 auto;min-width:0}
 .lnk{color:var(--accent);font-size:14px}
-.trow{display:flex;gap:12px;align-items:center}
 .ti{width:100%;margin-top:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:var(--text);font:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
 .tg{display:flex;gap:6px}
 .tg button{width:34px;height:34px;border-radius:10px;background:var(--chip)}
@@ -222,6 +222,8 @@ const FONTS=[['Sans',`-apple-system,'Helvetica Neue',Arial,sans-serif`],['Avenir
 const TSW=['auto','#111111','#ffffff','#8a8a8e'];
 const IC_FV=`<svg viewBox='0 0 24 24'><path d='M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4'/></svg>`;
 const IC_FH=`<svg viewBox='0 0 24 24'><path d='M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4'/></svg>`;
+const IC_RESET=`<svg viewBox='0 0 24 24'><path d='M4 12a8 8 0 108-8 8.6 8.6 0 00-6 2.5L4 8.5'/><path d='M4 4v4.5h4.5'/></svg>`;
+const IC_TRASH=`<svg viewBox='0 0 24 24'><path d='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'/></svg>`;
 const IC_PLUS=`<svg viewBox='0 0 24 24'><path d='M12 5v14M5 12h14'/></svg>`;
 const S={photos:[],collages:[],cur:0,sel:0,tool:null,editKey:null,gapHl:null,custom:false,undo:[],redo:[],hl:null,files:null,clean:false,touch:false,guides:[],all:{ratio:true,bg:true,color:true},ls:{font:0,size:0.8,bold:false,italic:false,color:null},g:{ratio:'9:16',border:5,gap:3,color:'#ffffff'}};
 let K=1;
@@ -230,7 +232,7 @@ const eff=(c,k)=>c[k]!=null?c[k]:S.g[k];
 const rWH=r=>{const [a,b]=String(r).split(':').map(Number);return [a>0?a:1,b>0?b:1]};
 const defSlot=()=>({fit:false,zoom:1,ox:0,oy:0});
 const newCollage=r=>({ids:[],slots:[],layout:null,ratio:r||S.g.ratio,border:null,gap:null,color:null,texts:{},w:{},gp:{},free:null,fn:0,fh:false,fv:false});
-const newText=s=>({s,size:S.ls.size,font:S.ls.font,bold:S.ls.bold,italic:S.ls.italic,color:S.ls.color,rot:0,dx:0,dy:0,sp:null});
+const newText=s=>({s,size:S.ls.size,font:S.ls.font,bold:S.ls.bold,italic:S.ls.italic,color:S.ls.color,rot:0,dx:0,dy:0});
 const txt=(c,k)=>{const t=c.texts[k];return t&&t.s?t:null};
 const usesOf=id=>S.collages.reduce((n,c)=>n+(c.ids.includes(id)?1:0),0);
 const leftCount=()=>S.photos.reduce((n,p,i)=>n+((p.gone||usesOf(i))?0:1),0);
@@ -652,7 +654,7 @@ function buildSheet(){
     const cc=eff(c,'color'),inPal=SWATCHES.some(s=>s.toLowerCase()===cc.toLowerCase());
     sh.innerHTML=`<div class='row2' style='margin:0'><div class='sws' style='flex:1;min-width:0;margin:0'>`+
       SWATCHES.map(s=>`<button class='sw ${cc.toLowerCase()===s.toLowerCase()?'on':''}' data-c='${s}' style='background:${s}'></button>`).join('')+
-      `<label class='sw cust ${inPal?'':'filled on'}' style='${inPal?'':'background:'+cc}'>${inPal?IC_PLUS:''}<input type='color' value='${cc}'></label></div>${swHtml('color')}</div>`;
+      `<label class='sw cus ${inPal?'':'filled on'}' style='${inPal?'':'background:'+cc}'>${inPal?IC_PLUS:''}<input type='color' value='${cc}'></label></div>${swHtml('color')}</div>`;
     bindAll(sh);
     sh.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{pushUndo();setVal('color',b.dataset.c,'color');buildSheet();render()});
     const pi=sh.querySelector('input[type=color]');
@@ -663,33 +665,25 @@ function buildSheet(){
       sh.innerHTML=`<button class='chip' id='addt'>+ Add text</button>`;
       $('#addt').onclick=addText;
     }else{
-      const k=S.editKey,t=c.texts[k]||(c.texts[k]=newText('')),gap=k[0]!=='f';
-      const G=geom(c,cv.width,cv.height),sv=G.space[k]!=null?G.space[k]/cv.width:0.03;
-      sh.innerHTML=`<div class='row2' style='margin:0 0 8px;justify-content:flex-end'><span class='lk2'>${gap?`<button class='lnk' id='tft'>Fit</button>`:''}<button class='lnk' id='trs'>Reset</button><button class='lnk' id='trm'>Remove</button></span></div>`+
-        `<div class='trow'><input class='ti' id='ti' type='text' maxlength='80' placeholder='Type here' value='${esc(t.s)}'><button class='lnk' id='tok'><b>Done</b></button></div>`+
+      const k=S.editKey,t=c.texts[k]||(c.texts[k]=newText(''));
+      sh.innerHTML=`<input class='ti' id='ti' type='text' maxlength='80' placeholder='Type here' enterkeyhint='done' value='${esc(t.s)}'>`+
         `<div class='chips'>`+FONTS.map((f,i)=>`<button class='chip sm2 ${t.font===i?'on':''}' data-f='${i}'>${f[0]}</button>`).join('')+`</div>`+
         slider('Size','size',0.3,5,0.05,+t.size.toFixed(2))+
-        (gap?`<label class='sl'><span>Space</span><input type='range' data-k='sp' min='0' max='0.2' step='0.002' value='${sv}'><b>${(sv*100).toFixed(1)}</b></label>`:'')+
-        `<div class='row2' style='margin-top:4px'><div class='tg'><button id='tb' class='${t.bold?'on':''}'><b>B</b></button><button id='tit' class='${t.italic?'on':''}'><i>I</i></button></div>`+
-        `<div class='sws' style='margin:0'>`+TSW.map(v=>`<button class='sw s ${(t.color||'auto')===v?'on':''}' data-tc='${v}' style='background:${v==='auto'?'linear-gradient(135deg,#fff 50%,#111 50%)':v}'></button>`).join('')+
-        `<label class='sw s cust'>${IC_PLUS}<input type='color' value='${t.color||'#111111'}'></label></div></div>`;
+        `<div class='row2 trw' style='margin-top:4px'><div class='tg'><button id='tb' class='${t.bold?'on':''}'><b>B</b></button><button id='tit' class='${t.italic?'on':''}'><i>I</i></button></div>`+
+        `<div class='sws' style='margin:0;padding:4px'>`+TSW.map(v=>`<button class='sw s ${(t.color||'auto')===v?'on':''}' data-tc='${v}' style='background:${v==='auto'?'linear-gradient(135deg,#fff 50%,#111 50%)':v}'></button>`).join('')+
+        `<label class='sw s cus'>${IC_PLUS}<input type='color' value='${t.color||'#111111'}'></label></div>`+
+        `<span class='sp'></span><button class='sm' id='trs' aria-label='Reset position'>${IC_RESET}</button><button class='sm' id='trm' aria-label='Delete text'>${IC_TRASH}</button></div>`;
       sh.querySelectorAll('[data-f]').forEach(b=>b.style.fontFamily=FONTS[b.dataset.f][1]);
       const ti=$('#ti');
       ti.oninput=()=>{t.s=ti.value.trim()?ti.value:'';render()};
-      ti.onkeydown=e=>{if(e.key==='Enter'){closeEd();buildSheet();render()}};
-      $('#tok').onclick=()=>{closeEd();buildSheet();render()};
+      ti.onkeydown=e=>{if(e.key==='Enter'){ti.blur();closeEd();buildSheet();render()}};
       $('#trm').onclick=()=>{pushUndo();delete c.texts[k];S.editKey=null;buildSheet();render()};
-      $('#trs').onclick=()=>{pushUndo();t.dx=0;t.dy=0;t.rot=0;t.sp=null;buildSheet();render()};
-      if(gap)$('#tft').onclick=()=>{pushUndo();t.sp=BASEFS*t.size*1.2;buildSheet();render()};
+      $('#trs').onclick=()=>{pushUndo();t.dx=0;t.dy=0;t.rot=0;buildSheet();render()};
       sh.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
         pushUndo();t.font=+b.dataset.f;S.ls.font=t.font;sh.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));render()});
       const sl=sh.querySelector('input[data-k=size]');
       sl.onpointerdown=pushUndo;
-      sl.oninput=()=>{t.size=+sl.value;S.ls.size=t.size;sl.nextElementSibling.textContent=sl.value;render();
-        const sp=sh.querySelector('input[data-k=sp]');
-        if(sp&&t.sp==null){const g2=geom(c,cv.width,cv.height),v=(g2.space[k]||0)/cv.width;sp.value=v;sp.nextElementSibling.textContent=(v*100).toFixed(1);paint(sp)}};
-      const sp=sh.querySelector('input[data-k=sp]');
-      if(sp){sp.onpointerdown=pushUndo;sp.oninput=()=>{t.sp=+sp.value;sp.nextElementSibling.textContent=(+sp.value*100).toFixed(1);render()}}
+      sl.oninput=()=>{t.size=+sl.value;S.ls.size=t.size;sl.nextElementSibling.textContent=sl.value;render()};
       const tb=$('#tb'),tit=$('#tit');
       tb.onclick=()=>{pushUndo();t.bold=!t.bold;S.ls.bold=t.bold;tb.classList.toggle('on',t.bold);render()};
       tit.onclick=()=>{pushUndo();t.italic=!t.italic;S.ls.italic=t.italic;tit.classList.toggle('on',t.italic);render()};
