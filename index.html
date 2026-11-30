@@ -46,8 +46,8 @@ img.panda{width:min(56vw,230px);height:auto;display:block;pointer-events:none;-w
 .hero{flex:none;min-width:176px;height:44px;padding:0 24px;border-radius:22px;background:#fff;color:#2b2b2d;border:.5px solid rgba(0,0,0,.1);font:500 17px/1 ui-rounded,'SF Pro Rounded',-apple-system,system-ui,sans-serif;letter-spacing:.01em;font-variant-numeric:tabular-nums;box-shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.06);transition:transform .15s}
 .hero:active{transform:scale(.97)}
 .hero:disabled{pointer-events:none}
-#area{position:relative;height:clamp(176px,26vh,224px);margin:0 8px}
-#tray{position:absolute;inset:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));grid-auto-rows:max-content;gap:7px;overflow-y:auto;overscroll-behavior:contain;padding:5px 4px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#area{position:relative;margin:0 8px}
+#tray{max-height:136px;display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));grid-auto-rows:max-content;gap:7px;overflow-y:auto;overscroll-behavior:contain;padding:5px 4px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 #tray::-webkit-scrollbar{display:none}
 .th{aspect-ratio:1;border-radius:12px;overflow:hidden;position:relative;background:var(--chip)}
 .th img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
@@ -59,9 +59,9 @@ img.panda{width:min(56vw,230px);height:auto;display:block;pointer-events:none;-w
 .bd2{display:grid}
 .th.add{display:grid;place-items:center;font-size:26px;color:var(--muted)}
 #dock{position:relative;flex:none}
-#dock.menu #tray{visibility:hidden}
-#sheet{display:none;position:absolute;inset:0;z-index:20;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 16px 16px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.1) 45%),var(--panel2);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);border:.5px solid var(--gedge);box-shadow:0 12px 32px rgba(0,0,0,.16),inset 0 1px 0 var(--spec),inset 0 -1px 0 rgba(255,255,255,.1);transform-origin:50% 100%}
-#sheet{-webkit-mask-image:linear-gradient(#000 calc(100% - 16px),transparent);mask-image:linear-gradient(#000 calc(100% - 16px),transparent);padding-bottom:22px}
+#dock.menu #tray{display:none}
+#sheet{display:none;position:relative;z-index:20;max-height:min(50vh,330px);margin-bottom:2px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 16px 16px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.1) 45%),var(--panel2);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);border:.5px solid var(--gedge);box-shadow:0 12px 32px rgba(0,0,0,.16),inset 0 1px 0 var(--spec),inset 0 -1px 0 rgba(255,255,255,.1);transform-origin:50% 100%}
+#sheet{-webkit-mask-image:linear-gradient(#000 calc(100% - 10px),transparent);mask-image:linear-gradient(#000 calc(100% - 10px),transparent);padding-bottom:16px}
 @media(max-width:360px){.crow{gap:3px;padding-left:4px;padding-right:4px}.crow .sm{width:26px;height:26px}.crow .sm svg{width:14px;height:14px}#cb{min-width:40px}}
 #sheet.in{animation:glassin .26s cubic-bezier(.2,.9,.3,1.15)}
 @keyframes glassin{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
@@ -111,6 +111,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .sw.cus input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
 .row2{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
 .trw{gap:6px}
+.sl.trz{gap:6px;margin-top:8px}
+.sl.trz>span.tg{width:auto;display:flex;gap:4px}
+.sl.trz .tg button{width:30px;height:30px;border-radius:15px}
+.sl.trz b{width:30px}
 .trw .sws{flex:0 1 auto;min-width:0}
 .lnk{color:var(--accent);font-size:14px}
 .ti{width:100%;margin-top:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:var(--text);font:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
@@ -751,9 +755,8 @@ function _buildSheet(sh,c){
       sh.innerHTML=`<input class='ti' id='ti' type='text' maxlength='80' placeholder='Type here' enterkeyhint='done' value='${esc(t.s)}'>`+
         `<div class='chips' id='tst'>`+STYLES.map((st,i)=>`<button class='chip sm2 ${styleOn(t,st)?'on':''}' data-st='${i}' style="font-family:${FONTS[st[1]][1].replace(/"/g,"'")};font-weight:${st[2]};letter-spacing:${st[4]}em;${st[3]?'text-transform:uppercase;':''}${st[5]?'font-style:italic;':''}">${st[0]}</button>`).join('')+`</div>`+
         `<div class='chips' style='margin-top:6px'>`+FONTS.map((f,i)=>`<button class='chip sm2 ${t.font===i?'on':''}' data-f='${i}'>${f[0]}</button>`).join('')+`</div>`+
-        slider('Size','size',0.3,5,0.05,+t.size.toFixed(2),`<button class='sm' id='trs' aria-label='Reset position'>${IC_RESET}</button><button class='sm' id='trm' aria-label='Delete text'>${IC_TRASH}</button>`)+
-        `<div class='row2 trw' style='margin-top:4px'><div class='tg'><button id='tb' class='${t.bold?'on':''}'><b>B</b></button><button id='tit' class='${t.italic?'on':''}'><i>I</i></button><button id='tup' class='${t.up?'on':''}' aria-label='Capitals' style='font-size:11px;font-weight:600'>AA</button></div>`+
-        `</div><div class='swgrid' style='margin-top:8px'>`+TSW.map(v=>`<button class='sw ${v==='auto'?'auto':''} ${(t.color||'auto').toLowerCase()===v.toLowerCase()?'on':''}' data-tc='${v}' ${v==='auto'?"aria-label='Auto'":`style='background:${v}'`}></button>`).join('')+
+        `<div class='sl trz'><span class='tg'><button id='tb' class='${t.bold?'on':''}'><b>B</b></button><button id='tit' class='${t.italic?'on':''}'><i>I</i></button><button id='tup' class='${t.up?'on':''}' aria-label='Capitals' style='font-size:11px;font-weight:600'>AA</button></span><input type='range' data-k='size' min='0.3' max='5' step='0.05' value='${+t.size.toFixed(2)}' aria-label='Size'><b>${+t.size.toFixed(2)}</b><button class='sm' id='trs' aria-label='Reset position'>${IC_RESET}</button><button class='sm' id='trm' aria-label='Delete text'>${IC_TRASH}</button></div>`+
+        `<div class='swgrid' style='margin-top:8px'>`+TSW.map(v=>`<button class='sw ${v==='auto'?'auto':''} ${(t.color||'auto').toLowerCase()===v.toLowerCase()?'on':''}' data-tc='${v}' ${v==='auto'?"aria-label='Auto'":`style='background:${v}'`}></button>`).join('')+
         `<label class='sw cus'>${IC_PLUS}<input type='color' value='${t.color||'#111111'}'></label></div>`;
       sh.querySelectorAll('[data-f]').forEach(b=>b.style.fontFamily=FONTS[b.dataset.f][1]);
       const ti=$('#ti');
