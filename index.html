@@ -79,7 +79,9 @@ img.panda{width:min(56vw,230px);height:auto;display:block;pointer-events:none;-w
 .seg button.on{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.15);font-weight:600}
 .sl{display:flex;align-items:center;gap:10px;margin-top:8px}
 .sl>span{width:58px;flex:none;color:var(--muted);font-size:13px;white-space:nowrap}
-#sheet .sl{margin-top:2px}
+#sheet .sl{margin-top:2px;border-radius:10px;transition:background .2s}
+#sheet .sl.on{background:rgba(10,132,255,.12)}
+#sheet .sl.on>span{color:var(--accent)}
 .sl b{width:36px;text-align:right;font-weight:500;font-size:13px}
 .sl input[type=range]{flex:1;min-width:0}
 input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:28px;margin:0;outline:0}
@@ -270,7 +272,7 @@ const cur=()=>S.collages[S.cur];
 const eff=(c,k)=>c[k]!=null?c[k]:S.g[k];
 const rWH=r=>{const [a,b]=String(r).split(':').map(Number);return [a>0?a:1,b>0?b:1]};
 const defSlot=()=>({fit:false,zoom:1,ox:0,oy:0});
-const newCollage=r=>({ids:[],slots:[],layout:null,ratio:r||S.g.ratio,border:null,gap:null,radius:null,color:null,texts:{},w:{},gp:{},free:null,fn:0,fh:false,fv:false});
+const newCollage=r=>({ids:[],slots:[],layout:null,ratio:r||S.g.ratio,border:null,gap:null,radius:null,color:null,texts:{},w:{},gp:{},bd:{},free:null,fn:0,fh:false,fv:false});
 const newText=s=>({s,size:S.ls.size,font:S.ls.font,bold:S.ls.bold,italic:S.ls.italic,color:S.ls.color,rot:0,dx:0,dy:0});
 const txt=(c,k)=>{const t=c.texts[k];return t&&t.s?t:null};
 const usesOf=id=>S.collages.reduce((n,c)=>n+(c.ids.includes(id)?1:0),0);
@@ -308,15 +310,16 @@ function effLayout(c){
   return v.includes(i)?i:v[0];
 }
 function geom(c,W,H){
-  const n=c.ids.length,b=eff(c,'border')/100*W;
+  const n=c.ids.length,b=eff(c,'border')/100*W,bd=c.bd||{},side=k=>bd[k]!=null?bd[k]/100*W:b;
+  const bS=side('s'),bT=side('t'),bB=side('b');
   const out={slots:[],texts:[],gaps:[],divs:[],bottom:null,content:null,space:{}};
   const fitH=t=>W*BASEFS*t.size*1.2;
   const tb=txt(c,'bottom');
   const gv=key=>{const o=c.gp&&c.gp[key];return(o!=null?o:eff(c,'gap'))/100*W};
-  const A=tb?Math.max(b,fitH(tb)):b;
-  const cw=W-2*b,chh=H-b-A;
-  out.content={x:b,y:b,w:cw,h:chh};
-  const dbh=Math.max(b,W*BASEFS*2*0.8);
+  const A=tb?Math.max(bB,fitH(tb)):bB;
+  const cw=W-2*bS,chh=H-bT-A;
+  out.content={x:bS,y:bT,w:cw,h:chh};
+  const dbh=Math.max(bB,W*BASEFS*2*0.8);
   out.bottom=tb?{key:'bottom',x:0,y:H-A,w:W,h:A,has:true}:{key:'bottom',x:0,y:H-dbh,w:W,h:dbh,has:false};
   if(tb)out.space.bottom=A;
   const lay=(nd,x,y,w,h)=>{
@@ -345,8 +348,8 @@ function geom(c,W,H){
     }
   };
   if(n>0){
-    if(c.free&&c.free.length===n)c.free.forEach((f,i)=>{out.slots[i]={x:b+f.x*cw,y:b+f.y*chh,w:f.w*cw,h:f.h*chh}});
-    else lay(LAY[n][effLayout(c)],b,b,cw,chh);
+    if(c.free&&c.free.length===n)c.free.forEach((f,i)=>{out.slots[i]={x:bS+f.x*cw,y:bT+f.y*chh,w:f.w*cw,h:f.h*chh}});
+    else lay(LAY[n][effLayout(c)],bS,bT,cw,chh);
   }
   const pos={};
   out.gaps.forEach(gp=>{pos[gp.key]={x:gp.x+gp.w/2,y:gp.y+gp.h/2}});
@@ -425,7 +428,10 @@ function draw(cv,c,srcs,ui){
     if(ui.gh){
       x.fillStyle='rgba(10,132,255,.55)';const m=3*k;
       const fr=r=>{let {x:rx,y:ry,w:rw,h:rh}=r;if(rw<m){rx-=(m-rw)/2;rw=m}if(rh<m){ry-=(m-rh)/2;rh=m}x.fillRect(rx,ry,rw,rh)};
-      if(ui.gh==='border'){const ct=G.content;fr({x:0,y:0,w:W,h:ct.y});fr({x:0,y:ct.y,w:ct.x,h:ct.h});fr({x:ct.x+ct.w,y:ct.y,w:W-ct.x-ct.w,h:ct.h});fr({x:0,y:ct.y+ct.h,w:W,h:H-ct.y-ct.h})}
+      const ct=G.content,gh=ui.gh,brd=gh==='border';
+      if(brd||gh==='bt')fr({x:0,y:0,w:W,h:ct.y});
+      if(brd||gh==='bs'){fr({x:0,y:ct.y,w:ct.x,h:ct.h});fr({x:ct.x+ct.w,y:ct.y,w:W-ct.x-ct.w,h:ct.h})}
+      if(brd||gh==='bb')fr({x:0,y:ct.y+ct.h,w:W,h:H-ct.y-ct.h});
       else G.divs.forEach(d=>{if(ui.gh==='all'||ui.gh===d.key)fr(d.r)});
     }
     (ui.guides||[]).forEach(gd=>{
@@ -588,7 +594,7 @@ function bindAll(sh){
     pushUndo();
     if(grp==='ratio'){S.g.ratio=c.ratio;S.collages.forEach(q=>q.ratio=c.ratio)}
     else if(grp==='bg'){S.g.border=eff(c,'border');S.g.gap=eff(c,'gap');S.g.radius=eff(c,'radius')||0;const n=c.ids.length,li=effLayout(c);
-      S.collages.forEach(q=>{q.border=null;q.gap=null;q.radius=null;if(q!==c)q.gp=(!c.free&&!q.free&&q.ids.length===n&&effLayout(q)===li)?{...(c.gp||{})}:{}})}
+      S.collages.forEach(q=>{q.border=null;q.gap=null;q.radius=null;q.bd={...(c.bd||{})};if(q!==c)q.gp=(!c.free&&!q.free&&q.ids.length===n&&effLayout(q)===li)?{...(c.gp||{})}:{}})}
     else{S.g.color=eff(c,'color');S.collages.forEach(q=>q.color=null)}
     refresh();
   });
@@ -678,18 +684,25 @@ function buildSheet(){
       h+=slider('All gaps','gap',0,10,0.5,eff(c,'gap'));
       gps.forEach((d,i)=>{h+=`<label class='sl'><span>Gap ${i+1}</span><input type='range' data-k='gp' data-gk='${d.key}' min='0' max='10' step='0.5' value='${gpv(d.key)}'><b>${gpv(d.key)}</b></label>`});
     }
-    h+=slider('Border','border',0,15,0.5,eff(c,'border'))+slider('Corners','radius',0,10,0.5,eff(c,'radius')||0);
+    const bv=k=>c.bd&&c.bd[k]!=null?c.bd[k]:eff(c,'border');
+    h+=slider('Border','border',0,15,0.5,eff(c,'border'))+
+      [['t','Top'],['s','Sides'],['b','Bottom']].map(([k,l])=>`<label class='sl'><span>${l}</span><input type='range' data-k='bd' data-bk='${k}' min='0' max='25' step='0.5' value='${bv(k)}'><b>${bv(k)}</b></label>`).join('')+
+      slider('Corners','radius',0,10,0.5,eff(c,'radius')||0);
     sh.innerHTML=h;bindAll(sh);
     let ht;const hl=v=>{clearTimeout(ht);if(S.gapHl!==v){S.gapHl=v;render()}};
     const unhl=()=>{clearTimeout(ht);ht=setTimeout(()=>{S.gapHl=null;render()},450)};
     sh.querySelectorAll('input[type=range]').forEach(i=>{
-      const k=i.dataset.k,tag=k==='gp'?i.dataset.gk:k==='gap'?'all':k==='border'?'border':null;
+      const k=i.dataset.k,tag=k==='gp'?i.dataset.gk:k==='gap'?'all':k==='border'?'border':k==='bd'?'b'+i.dataset.bk:null;
+      i.dataset.tag=tag||'';
       i.onpointerdown=()=>{pushUndo();hl(tag)};
       i.onpointerup=i.onpointercancel=i.onchange=unhl;
       i.oninput=()=>{
         const v=+i.value;hl(tag);
         if(k==='gp'){c.gp=c.gp||{};c.gp[i.dataset.gk]=v}
+        else if(k==='bd'){(S.all.bg?S.collages:[c]).forEach(q=>{q.bd=Object.assign({},q.bd,{[i.dataset.bk]:v})})}
         else{setVal(k,v,'bg');
+          if(k==='border'){(S.all.bg?S.collages:[c]).forEach(q=>q.bd={});
+            sh.querySelectorAll('input[data-k=bd]').forEach(x=>{x.value=v;x.nextElementSibling.textContent=v;paint(x)})}
           if(k==='gap'){(S.all.bg?S.collages:[c]).forEach(q=>q.gp={});
             sh.querySelectorAll('input[data-k=gp]').forEach(x=>{x.value=v;x.nextElementSibling.textContent=v;paint(x)})}}
         i.nextElementSibling.textContent=i.value;render()};
@@ -756,6 +769,12 @@ function addText(){
   c.texts[key]=newText('Text');S.editKey=key;buildSheet();
   const i=$('#ti');if(i){i.focus();i.select()}render();
 }
+function pickGap(tag){
+  S.gapHl=tag;render();
+  const i=document.querySelector(`#sheet input[data-tag="${tag}"]`);if(!i)return;
+  const row=i.closest('.sl');row.scrollIntoView({block:'nearest',behavior:'smooth'});
+  document.querySelectorAll('#sheet .sl.on').forEach(r=>r.classList.remove('on'));row.classList.add('on');
+}
 function closeMenu(){
   if(!S.tool)return;
   if(S.editKey)closeEd();
@@ -801,6 +820,11 @@ function hitTest(p){
     const a=-it.t.rot*Math.PI/180,dx=p.x-it.x,dy=p.y-it.y;
     const lx=dx*Math.cos(a)-dy*Math.sin(a),ly=dx*Math.sin(a)+dy*Math.cos(a);
     if(Math.abs(lx)<=it.bw/2+12*K&&Math.abs(ly)<=it.bh/2+8*K)return{type:'text',key:it.key};
+  }
+  if(S.tool==='gaps'){
+    const pad=14*K,ct=G.content;
+    if(!c.free)for(const d of G.divs){const r=d.r;if(p.x>=r.x-pad&&p.x<=r.x+r.w+pad&&p.y>=r.y-pad&&p.y<=r.y+r.h+pad&&!G.slots.some(sl=>inR(p,{x:sl.x+pad,y:sl.y+pad,w:sl.w-2*pad,h:sl.h-2*pad})))return{type:'gap',tag:d.key}}
+    if(!inR(p,ct))return{type:'gap',tag:p.y<ct.y?'bt':p.y>ct.y+ct.h?'bb':'bs'};
   }
   if(S.tool==='text'){
     for(const ch of chipsOf(G))if(Math.hypot(p.x-ch.x,p.y-ch.y)<24*K)return{type:'text',key:ch.key};
@@ -981,6 +1005,7 @@ function endPtr(e,cancel){
       else if(lastTap&&lastTap.i===h.i&&now-lastTap.t<320){lastTap=null;toggleFit(h.i)}
       else{lastTap={i:h.i,t:now};S.sel=h.i}
     }else if(h.type==='text'){lastTap=null;openEditor(h.key)}
+    else if(h.type==='gap'){lastTap=null;pickGap(h.tag)}
     else if(h.type==='box'){if(gs.wasSel)closeMenu()}
     else if(h.type==='none'){lastTap=null;closeMenu()}
     else lastTap=null;
