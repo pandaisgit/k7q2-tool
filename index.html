@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang='en'>
+<html lang='en' class='start'>
 <head>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no'>
@@ -36,7 +36,11 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 #cnt{font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
 #left{color:var(--muted);font-size:11px;white-space:nowrap}
 .primary{flex:1;height:46px;border-radius:23px;background:var(--accent);color:#fff;font-weight:600;font-size:16px}
-.hero{flex:none;width:min(80vw,340px);height:min(30vh,170px);border-radius:38px;background:var(--text);color:var(--bg);font:500 42px/1 Didot,'Bodoni 72','Playfair Display',Georgia,serif;letter-spacing:.02em;font-variant-numeric:tabular-nums;box-shadow:0 22px 48px rgba(0,0,0,.2),0 2px 6px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .15s}
+html.start,html.start body{background:#fff}
+#s-import{background:#fff}
+#s-import .center{gap:26px;padding-bottom:12vh}
+svg.panda{width:min(40vw,170px);height:auto;fill:initial;stroke:none;stroke-width:initial;overflow:visible}
+.hero{flex:none;min-width:176px;height:44px;padding:0 24px;border-radius:22px;background:#fff;color:#2b2b2d;border:.5px solid rgba(0,0,0,.1);font:500 17px/1 ui-rounded,'SF Pro Rounded',-apple-system,system-ui,sans-serif;letter-spacing:.01em;font-variant-numeric:tabular-nums;box-shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.06);transition:transform .15s}
 .hero:active{transform:scale(.97)}
 .hero:disabled{pointer-events:none}
 #tray{display:flex;gap:8px;overflow-x:auto;padding:4px 10px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none;background:var(--bg)}
@@ -158,7 +162,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 
 <section class='screen on' id='s-import'>
   <div class='center'>
-    <button class='hero' id='pick'>Collage</button>
+    <svg class='panda' viewBox='0 0 240 240' role='img' aria-label='Collaged paper panda'><defs><filter id='pp' x='-15%' y='-15%' width='130%' height='130%'><feDropShadow dx='.5' dy='1.6' stdDeviation='1.5' flood-color='#3b3025' flood-opacity='.3'/></filter><filter id='pf' x='-15%' y='-15%' width='130%' height='130%'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='1' seed='5' result='n'/><feColorMatrix in='n' type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .4 0 0 0 -.24' result='w'/><feComposite in='w' in2='SourceGraphic' operator='in' result='g'/><feMerge result='m'><feMergeNode in='SourceGraphic'/><feMergeNode in='g'/></feMerge><feDropShadow dx='.5' dy='1.6' stdDeviation='1.5' flood-color='#20180f' flood-opacity='.32'/></filter><radialGradient id='bk' cx='40%' cy='35%' r='75%'><stop offset='0' stop-color='#3a3836'/><stop offset='.55' stop-color='#1a1918'/><stop offset='1' stop-color='#0b0b0b'/></radialGradient><linearGradient id='bk2' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#141414'/><stop offset='.5' stop-color='#2c2b29'/><stop offset='1' stop-color='#0e0e0e'/></linearGradient><clipPath id='fc'><path d='M200.8 140L200.3 144.7L200.3 149.4L200.8 154.4L199.5 159.1L197.6 163.6L196.2 168.4L193.5 172.8L189.9 176.6L186.5 180.5L182.5 183.9L178.5 187.4L173.3 189.5L168.9 192.4L164.5 195.3L159.7 197.6L154.2 198.6L149.6 201.5L144.3 202.7L139.3 204.9L133.8 205.7L128.2 205.2L122.8 206.3L117.2 207L111.7 206.3L106.2 205.4L100.9 204.3L95.4 203.5L90.2 201.9L85.6 199.1L80.7 197L75.4 195.5L71.2 192.3L66.8 189.4L62.2 186.7L57.8 183.7L54 180.1L49.5 177L46.8 172.6L43.9 168.4L41.4 164L41.3 158.9L40 154.2L39.1 149.5L39.4 144.7L40.1 140L41.6 135.4L41.6 130.8L44.7 126.6L45.9 122.2L47.8 118L49.3 113.6L51.1 109.3L54.2 105.5L57.3 101.9L59.9 97.8L63.2 94.1L66.7 90.5L70.6 87.1L75 84.2L79.5 81.2L84.3 78.7L89.8 77.4L94.7 74.6L100.4 74.2L105.8 72.6L111.5 72.4L117.2 72.1L122.8 72.3L128.5 72.6L134.1 72.9L139.8 73.3L145 75.5L150.6 76.6L155.4 79.3L160.6 81.1L165 84.1L169.3 87.2L173.3 90.4L177.4 93.5L180.8 97.2L182.6 102L186.3 105.3L187.5 110L190.2 113.8L191.9 118.1L193.6 122.4L197 126.3L197.2 130.9L199.2 135.4Z'/></clipPath></defs><g filter='url(#pf)' fill='url(#bk)'><path d='M85.2 66.7L86.1 69.2L85.2 71.8L86.7 74.4L85.9 77L85.1 79.5L84 81.8L82.8 84.2L81.2 86.2L78.8 87.7L76.8 89.3L75.4 91.4L73.2 92.6L71 93.8L69.3 96.1L66.6 96.3L64.4 98L61.8 98L59.3 98.9L56.7 98.2L53.9 99.8L51.5 98.4L48.7 98.4L45.6 98.9L43.8 96.4L41.1 95.8L39.8 93.3L36.7 92.8L35.8 90.1L34.2 88.1L35.2 84.8L32.8 83.3L33.8 80.5L31.7 78.5L32.2 76.1L31.7 73.7L32.5 71.3L32.7 69L33.2 66.6L33.3 63.9L35.5 62.2L35.6 59.2L37.5 57.3L39.4 55.4L41.8 54.1L44.6 53.5L46.7 52L48.5 49.3L51.6 50L53.9 48.2L56.7 47.5L59.4 49.5L62.1 48.1L64.7 49L67.2 49.7L69.5 51L71.4 52.6L73.1 54.5L74.9 56.1L77.6 56.7L79.9 58L81 60.4L82.4 62.4L84.1 64.4Z'/><path d='M206.9 80.7L205.9 82.8L205.8 85.3L205.2 87.8L203.5 89.6L202.9 92.4L200.8 93.9L198.5 95.3L196.4 96.8L194.5 99.2L191.8 99.8L188.8 99.4L186.1 99.9L183.4 99.8L180.8 97.9L178.2 98.4L175.9 96.7L173.2 96.8L170.7 96L168.1 95.2L165.7 94.2L164.3 91.8L162.9 89.5L160.9 88L160 85.6L157.7 83.9L156.8 81.6L155.7 79.3L155 76.8L153.8 74.4L154.4 71.8L153.6 69.1L155.7 66.9L156 64.4L156.9 62.1L159.2 60.5L160.2 58.1L162.9 57.3L165.1 56L166.6 54.1L169 53.3L171.4 52.8L173 50.3L175.4 49.2L177.9 48.2L180.6 47.7L183.3 48L186.2 47.6L188.4 50.2L191.4 49.5L193.8 51L196.2 52.2L198.7 53.4L199.5 56.5L201.5 58.1L203.1 60.1L204.6 62.1L205.7 64.3L206.4 66.7L208.2 68.7L209.1 71.1L207.4 73.7L207 76L206.7 78.3Z'/></g><g fill='#efe9df' opacity='.8'><rect x='40' y='58' width='3.2' height='4.2' rx='.9' transform='rotate(-30 41.6 60.1)'/><rect x='43.6' y='63.6' width='3.2' height='4.2' rx='.9' transform='rotate(-30 45.2 65.7)'/><rect x='47.2' y='69.2' width='3.2' height='4.2' rx='.9' transform='rotate(-30 48.8 71.3)'/><rect x='50.8' y='74.8' width='3.2' height='4.2' rx='.9' transform='rotate(-30 52.4 76.9)'/><rect x='193' y='55' width='3.2' height='4.2' rx='.9' transform='rotate(32 194.6 57.1)'/><rect x='196.4' y='60.8' width='3.2' height='4.2' rx='.9' transform='rotate(32 198 62.9)'/><rect x='199.8' y='66.6' width='3.2' height='4.2' rx='.9' transform='rotate(32 201.4 68.7)'/><rect x='203.2' y='72.4' width='3.2' height='4.2' rx='.9' transform='rotate(32 204.8 74.5)'/></g><path d='M200.8 140L200.3 144.7L200.3 149.4L200.8 154.4L199.5 159.1L197.6 163.6L196.2 168.4L193.5 172.8L189.9 176.6L186.5 180.5L182.5 183.9L178.5 187.4L173.3 189.5L168.9 192.4L164.5 195.3L159.7 197.6L154.2 198.6L149.6 201.5L144.3 202.7L139.3 204.9L133.8 205.7L128.2 205.2L122.8 206.3L117.2 207L111.7 206.3L106.2 205.4L100.9 204.3L95.4 203.5L90.2 201.9L85.6 199.1L80.7 197L75.4 195.5L71.2 192.3L66.8 189.4L62.2 186.7L57.8 183.7L54 180.1L49.5 177L46.8 172.6L43.9 168.4L41.4 164L41.3 158.9L40 154.2L39.1 149.5L39.4 144.7L40.1 140L41.6 135.4L41.6 130.8L44.7 126.6L45.9 122.2L47.8 118L49.3 113.6L51.1 109.3L54.2 105.5L57.3 101.9L59.9 97.8L63.2 94.1L66.7 90.5L70.6 87.1L75 84.2L79.5 81.2L84.3 78.7L89.8 77.4L94.7 74.6L100.4 74.2L105.8 72.6L111.5 72.4L117.2 72.1L122.8 72.3L128.5 72.6L134.1 72.9L139.8 73.3L145 75.5L150.6 76.6L155.4 79.3L160.6 81.1L165 84.1L169.3 87.2L173.3 90.4L177.4 93.5L180.8 97.2L182.6 102L186.3 105.3L187.5 110L190.2 113.8L191.9 118.1L193.6 122.4L197 126.3L197.2 130.9L199.2 135.4Z' fill='#f4f0e9' filter='url(#pp)'/><g clip-path='url(#fc)'><path d='M36 162.3L124.8 148.2L126.3 154.1L126 160.2L127.5 166L130 171.7L129.3 177.9L131 183.7L132.2 189.6L132 193.7L43.2 207.8L41.9 201.9L41 195.9L39.1 190.2L38.7 184.2L39.3 178L38.8 172L35.6 166.4Z' fill='#e5ded3' filter='url(#pp)'/><path d='M138.4 76.2L210.6 92.8L210.4 99L207.9 104.5L205.5 110.1L204.4 116L204.1 122.1L201.6 127.7L201.6 131.8L129.4 115.2L129.6 109.1L131.5 103.3L133.9 97.7L135 91.8L136.1 85.9L138.9 80.4Z' fill='#ece6dc' filter='url(#pp)'/><path d='M119.2 175.1L179 170.9L178.3 177L179.6 182.9L179.8 188.9L179.3 195L180.8 196.9L121 201.1L119.2 195.2L119.9 189.1L118.6 183.2L118.6 177.2Z' fill='#dcd4c8' filter='url(#pp)'/><path d='M54.4 77.2L109.8 85L110.2 91.1L108.9 97L108 103L106.3 108.8L105.6 114.8L50.2 107L52 101.2L53.1 95.3L53.5 89.2L54 83.3Z' fill='#f8f5f0' filter='url(#pp)'/></g><g filter='url(#pf)'><path d='M103.3 148.4L101.4 150.9L99.3 153.1L96.9 154.8L94.4 156.3L92 157.8L89.4 158.7L86.7 159.6L84 160.6L81.2 161.3L78.4 161.1L75.8 160.6L74.2 158.3L72.6 156.5L70.7 154.8L69.8 152.2L70.4 149.1L70.5 146.4L69.7 144L68.6 141.4L69.2 138.5L69.8 135.6L70.5 132.5L72.2 129.8L74.9 127.8L76.8 125.3L78.1 122.1L81.2 121.1L82.9 117.7L85.7 116.4L88.6 115.7L91.4 115.2L93.9 115.8L96.2 116.7L98.7 116.8L100.5 118.4L102.8 119L104 121.1L106.5 121.9L107.8 124L108.9 126.2L109.2 128.9L110.2 131.5L109.1 134.5L109.7 137.5L108.6 140.5L106.5 143.1L105.6 146.1Z' fill='url(#bk2)'/><path d='M164.2 128.4L166.3 130.6L169.1 132.6L169 135.9L170.5 138.6L171.9 141.6L171.4 144.4L172.4 147.5L171.8 150.2L169.2 151.6L167.7 153.5L167.1 156.1L164.9 157.2L162.5 157.6L160.4 158.4L158.4 159.9L155.8 158.9L153.3 160.2L150.7 159.1L147.9 158.5L145.8 156.1L143 155.1L140 154L137.2 152.2L135.7 149.2L133.9 146.4L132.4 143.5L131.8 140.4L131.5 137.5L131.6 134.7L132.6 132.2L132.7 129.7L131.9 126.7L133 124.5L133.3 121.7L135.1 120.1L136.8 118.5L138.5 116.7L140.9 115.9L143.3 115.1L146.1 116.1L148.7 115L151.2 117.4L154.1 117.2L156.5 119.3L159.3 120.5L161.3 123L163.5 125.1Z' fill='url(#bk2)'/></g><g fill='#2a2928' stroke='#f2ede4' stroke-width='1.5' stroke-linejoin='round' filter='url(#pp)'><path d='M81.3 135.9L81.9 134.3L82.5 132.9L83.6 131.5L84.8 130.4L85.7 129.3L87.2 128.3L89.2 128.4L90.4 127.6L92.1 128.2L94.1 128.6L95.3 128.8L96.5 129.8L98.1 130.7L98.9 132.2L99.7 133.3L100 134.9L100.6 136.7L100.6 138.5L98.7 139.3L98.7 138.4L98.5 137.6L98 136.7L97.3 135.9L96.4 135.2L95.4 134.5L94.2 134L92.9 133.6L91.5 133.3L90.1 133.2L88.8 133.2L87.5 133.4L86.3 133.7L85.2 134.2L84.3 134.8L83.6 135.5L83.2 136.2L82.9 137.1Z'/><path d='M139.6 138.4L139.5 136.8L140 135.3L140.5 133.7L141.1 132.4L141.7 130.7L143.3 129.9L144.6 129L146 128.3L147.5 127.7L149.1 127.8L150.9 127.9L152.7 128.3L153.8 129L155.6 130.4L156.3 131.5L157.3 132.6L158.3 134.3L158.2 136L157.1 137.1L156.8 136.2L156.4 135.5L155.7 134.8L154.8 134.2L153.7 133.7L152.5 133.4L151.2 133.2L149.9 133.2L148.5 133.3L147.1 133.6L145.8 134L144.6 134.5L143.6 135.2L142.7 135.9L142 136.7L141.5 137.6L141.3 138.4L141.3 139.3Z'/></g><path d='M132 158L131.2 159.5L129.7 160.7L128.6 161.9L127.8 163.4L126.2 164.4L124 164.5L122.1 165.4L120 165.5L117.9 165L115.7 165.1L113.5 164.6L111.7 163.6L110 162.6L109.6 161L109.8 159.4L109.9 158L109.3 156.5L109.5 155L110.4 153.5L111.8 152.4L113.5 151.2L115.6 150.7L117.8 150.6L120 149.9L122.1 150.7L124.2 150.9L125.4 152.6L127.4 152.9L128.9 153.9L130.7 154.9L131.5 156.4Z' fill='#161514' filter='url(#pf)'/><g fill='none' stroke='#1a1918' stroke-width='2.4' stroke-linecap='round'><path d='M120 165.5v4.5'/><path d='M108.5 168.5q11.5 9.5 23 0'/></g><path d='M133.6 175.8L132.3 176.8L131.8 178.1L130.7 179L129.3 179L128 179L126.8 178.5L125.9 177.4L125.2 176.2L124.9 174.7L125 173L126.2 171.9L127.2 170.8L128.5 170.4L129.7 170L131 169.8L132.4 170.2L133.1 171.5L133.6 172.9L133.7 174.3Z' fill='#d63c31' filter='url(#pp)'/></svg>
+    <button class='hero' id='pick'>panda is collage</button>
   </div>
 </section>
 
@@ -224,7 +229,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 'use strict';
 const $=s=>document.querySelector(s);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const MAXP=5,BASEFS=0.034;
+const MAXP=5,BASEFS=0.034,HERO='panda is collage';
 const PRESETS=['1:1','4:5','9:16','3:2','16:9'];
 const SWATCHES=['#FFFFFF','#F9F6F2','#F4F1E6','#E1DACC','#D1D1D1','#8E8E93','#2B2B2D','#000000','#E8D1C5','#C9ADA7','#C8D5B9','#AEBCC4','#D4C4D7','#FFDAB9','#F5E9C0','#E6D5BD','#22223B','#2F4538','#5E2A33','#C77D5B'];
 const FONTS=[['Sans',`-apple-system,'Helvetica Neue',Arial,sans-serif`],['Avenir',`'Avenir Next',Avenir,sans-serif`],['Futura',`Futura,'Avenir Next',sans-serif`],['Gill Sans',`'Gill Sans',sans-serif`],['Optima',`Optima,sans-serif`],['Trebuchet',`'Trebuchet MS',sans-serif`],['Rounded',`'Arial Rounded MT Bold','Helvetica Neue',sans-serif`],['Impact',`Impact,'Arial Narrow Bold',sans-serif`],['Georgia',`Georgia,'Times New Roman',serif`],['Palatino',`Palatino,'Palatino Linotype',serif`],['Baskerville',`Baskerville,Georgia,serif`],['Didot',`Didot,'Bodoni 72',serif`],['Copperplate',`Copperplate,'Copperplate Gothic Light',serif`],['Typewriter',`'American Typewriter','Courier New',serif`],['Courier',`'Courier New',Courier,monospace`],['Marker',`'Marker Felt',cursive`],['Noteworthy',`Noteworthy,'Marker Felt',cursive`],['Hand',`'Bradley Hand',cursive`],['Script',`'Snell Roundhand','Apple Chancery',cursive`],['Zapfino',`Zapfino,'Snell Roundhand',cursive`]];
@@ -450,7 +455,8 @@ function undo(){const s=S.undo.pop();if(!s){toast('Nothing to undo');return}S.re
 function redo(){const s=S.redo.pop();if(!s)return;S.undo.push(snap());applySnap(s)}
 let tt;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600)}
-function go(n){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+n))}
+function go(n){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+n));document.documentElement.classList.toggle('start',n==='import');syncThemeColor()}
+function syncThemeColor(){const st=document.documentElement.classList.contains('start');document.querySelector('meta[name=theme-color]').content=st?'#ffffff':document.documentElement.dataset.theme==='dark'?'#000000':'#f5f5f7'}
 
 function updHeader(){
   $('#cnt').textContent=(S.cur+1)+' / '+S.collages.length;
@@ -1018,8 +1024,8 @@ async function restore(){
     S.collages=(st.collages&&st.collages.length?st.collages:[newCollage()]).map(c=>Object.assign(newCollage(),c));
     S.cur=Math.min(st.cur||0,S.collages.length-1);S.sel=0;
     buildTray();go('build');refresh();
-    pk.disabled=false;pk.textContent='Collage';
-  }catch(e){const pk=$('#pick');pk.disabled=false;pk.textContent='Collage'}
+    pk.disabled=false;pk.textContent=HERO;
+  }catch(e){const pk=$('#pick');pk.disabled=false;pk.textContent=HERO}
 }
 
 async function loadPhoto(f){
@@ -1049,7 +1055,7 @@ $('#file').onchange=async e=>{
     const msg=done+' / '+files.length;
     if(first)pk.textContent=msg;else toast(msg);
   }
-  if(first){pk.disabled=false;pk.textContent='Collage'}
+  if(first){pk.disabled=false;pk.textContent=HERO}
   if(!S.photos.length)return;
   if(first){S.collages=[newCollage()];S.cur=0;S.sel=0;buildTray();go('build')}
   S.files=null;refresh();
@@ -1156,7 +1162,7 @@ $('#act').addEventListener('click',e=>{
     if(!confirm('Remove all photos and collages and start from scratch?'))return;
     S.photos=[];S.collages=[];S.undo=[];S.redo=[];S.cur=0;S.sel=0;S.tool=null;S.editKey=null;
     dbClear().catch(()=>{});$('#tray').innerHTML='';
-    const pk=$('#pick');pk.disabled=false;pk.textContent='Collage';go('import');
+    const pk=$('#pick');pk.disabled=false;pk.textContent=HERO;go('import');
   }
 });
 let sx=null;const crow=$('#crow');
@@ -1168,7 +1174,7 @@ crow.addEventListener('touchend',e=>{
 
 function setTheme(t){
   document.documentElement.dataset.theme=t;localStorage.setItem('theme',t);
-  document.querySelector('meta[name=theme-color]').content=t==='dark'?'#000000':'#f5f5f7';
+  syncThemeColor();
 }
 setTheme(localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
 $('#theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
