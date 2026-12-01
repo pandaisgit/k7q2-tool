@@ -13,8 +13,9 @@
 <link rel='manifest' href='manifest.webmanifest'>
 <link rel='icon' type='image/png' sizes='192x192' href='icon-192.png'>
 <style>
-:root{--bg:#f5f5f7;--panel:rgba(255,255,255,.82);--glass:rgba(248,248,250,.4);--gedge:rgba(255,255,255,.6);--gchip:rgba(255,255,255,.55);--glass2:rgba(246,246,248,.74);--panel2:rgba(255,255,255,.6);--rgap:#fff;--text:#111;--muted:#8a8a8e;--line:rgba(0,0,0,.08);--accent:#0a84ff;--chip:#e8e8ed;--stage:#f5f5f7;--bar:rgba(255,255,255,.72);--btn:rgba(255,255,255,.78);--spec:rgba(255,255,255,.7)}
-[data-theme=dark]{--bg:#000;--panel:rgba(28,28,30,.82);--glass:rgba(36,36,40,.4);--gedge:rgba(255,255,255,.16);--gchip:rgba(255,255,255,.14);--glass2:rgba(44,44,48,.74);--panel2:rgba(44,44,48,.7);--rgap:#1c1c1e;--text:#f2f2f7;--muted:#8e8e93;--line:rgba(255,255,255,.1);--chip:#2c2c2e;--stage:#000;--bar:rgba(44,44,48,.62);--btn:rgba(255,255,255,.1);--spec:rgba(255,255,255,.18)}
+:root{--bg:#f5f5f7;--panel:rgba(255,255,255,.82);--glass:rgba(248,248,250,.4);--gedge:rgba(255,255,255,.6);--gchip:rgba(255,255,255,.55);--glass2:rgba(246,246,248,.74);--panel2:rgba(255,255,255,.6);--rgap:#fff;--text:#111;--muted:#8a8a8e;--line:rgba(0,0,0,.08);--accent:#5f7f5b;--chip:#e8e8ed;--stage:#f5f5f7;--bar:rgba(255,255,255,.72);--btn:rgba(255,255,255,.78);--spec:rgba(255,255,255,.7)}
+[data-theme=dark]{--accent:#8fae89;--bg:#1e1c1a;--panel:#2a2725;--glass:rgba(42,39,37,.92);--gedge:rgba(255,255,255,.08);--gchip:rgba(255,255,255,.07);--glass2:rgba(42,39,37,.96);--panel2:#2a2725;--rgap:#2a2725;--text:#f2efe9;--muted:#a39e96;--line:rgba(255,255,255,.08);--chip:#33302c;--stage:#1e1c1a;--bar:#2a2725;--btn:#33302c;--spec:rgba(255,255,255,.06)}
+[data-theme=dark] #sheet,[data-theme=dark] #tray,[data-theme=dark] .pcard,[data-theme=dark] #askcard.bare{background:var(--panel2)!important}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:15px/1.3 -apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
@@ -51,7 +52,7 @@ img.panda{width:min(56vw,230px);height:auto;display:block;pointer-events:none;-w
 #tray::-webkit-scrollbar{display:none}
 .th{aspect-ratio:1;border-radius:12px;overflow:hidden;position:relative;background:var(--chip)}
 .th img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-.th.cur{box-shadow:0 0 0 2px var(--rgap),0 0 0 3.5px rgba(10,132,255,.45)}
+.th.cur{box-shadow:0 0 0 2px var(--rgap),0 0 0 3.5px rgba(95,127,91,.45)}
 .th{overflow:visible}
 .th img{border-radius:12px}
 .bd,.bd2{position:absolute;left:4px;bottom:4px;min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:600;place-items:center}
@@ -66,7 +67,7 @@ img.panda{width:min(56vw,230px);height:auto;display:block;pointer-events:none;-w
 #sheet.in{animation:glassin .26s cubic-bezier(.2,.9,.3,1.15)}
 @keyframes glassin{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
 #sheet .chip,#sheet .seg,#sheet .tg button,#sheet .flips button,#sheet .ti,#sheet .sm{background:var(--gchip)}
-#sheet .chip.on,#sheet .tg button.on,.chip.on{background:rgba(10,132,255,.14);color:var(--accent);box-shadow:inset 0 0 0 1px rgba(10,132,255,.35)}
+#sheet .chip.on,#sheet .tg button.on,.chip.on{background:rgba(95,127,91,.14);color:var(--accent);box-shadow:inset 0 0 0 1px rgba(95,127,91,.35)}
 .mh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-2px 2px 6px;min-height:22px}
 .mh b{font-size:14px;font-weight:600}
 .mh .swt{font-size:13px}
@@ -87,7 +88,7 @@ img.panda{width:min(56vw,230px);height:auto;display:block;pointer-events:none;-w
 .sl{display:flex;align-items:center;gap:10px;margin-top:8px}
 .sl>span{width:58px;flex:none;color:var(--muted);font-size:13px;white-space:nowrap}
 #sheet .sl{margin-top:2px;border-radius:10px;transition:background .2s}
-#sheet .sl.on{background:rgba(10,132,255,.12)}
+#sheet .sl.on{background:rgba(95,127,91,.12)}
 #sheet .sl.on>span{color:var(--accent)}
 .sl b{width:36px;text-align:right;font-weight:500;font-size:13px}
 .sl input[type=range]{flex:1;min-width:0}
@@ -104,7 +105,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .sws{display:flex;gap:8px;margin-top:6px;padding:6px 6px;align-items:center;overflow-x:auto;scrollbar-width:none}
 .sw{flex:none;width:34px;height:34px;border-radius:17px;border:1px solid var(--line);position:relative;margin:0;padding:0;vertical-align:middle}
 .sw.s{width:28px;height:28px;border-radius:14px}
-.sw.on,.swgrid .sw.on{outline:0;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.16),0 0 0 2px var(--rgap),0 0 0 3.5px rgba(10,132,255,.45)}
+.sw.on,.swgrid .sw.on{outline:0;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.16),0 0 0 2px var(--rgap),0 0 0 3.5px rgba(95,127,91,.45)}
 .sw.cus{border:1.5px dashed var(--muted);display:grid;place-items:center;color:var(--muted);overflow:hidden}
 .sw.cus svg{width:15px;height:15px}
 .sw.cus.filled{border:1px solid var(--line)}
@@ -128,11 +129,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .lays{flex:1;min-width:0;display:flex;gap:8px;overflow-x:auto;padding:2px;scrollbar-width:none}
 .lay{flex:none;padding:3px;border-radius:9px;border:2px solid transparent;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted)}
 .lay canvas{display:block;border-radius:4px}
-.lay.on{border-color:rgba(10,132,255,.45)}
+.lay.on{border-color:rgba(95,127,91,.45)}
 .tools{display:flex;justify-content:space-around;margin:4px 10px 8px;padding:3px;border-radius:26px;background:var(--bar);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);border:.5px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.08),inset 0 1px 0 var(--spec)}
 .tools button{flex:1;display:grid;place-items:center;color:var(--muted);padding:8px 0;border-radius:22px;transition:background .2s,color .2s}
 .tools button svg{width:23px;height:23px}
-.tools button.on{color:var(--accent);background:rgba(10,132,255,.13)}
+.tools button.on{color:var(--accent);background:rgba(95,127,91,.13)}
 .tools button:disabled{opacity:.3}
 #ghost{position:fixed;width:86px;height:86px;border-radius:12px;background-size:cover;background-position:center;box-shadow:0 8px 24px rgba(0,0,0,.35);pointer-events:none;display:none;z-index:50;transform:translate(-50%,-50%) scale(1.05);opacity:.92}
 #toast{position:fixed;left:50%;bottom:130px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:18px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:100;white-space:nowrap}
@@ -230,7 +231,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
     <button data-a='layout' aria-label='Layout'><svg viewBox='0 0 24 24'><rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 12h18M12 12v9'/></svg></button>
     <button data-a='fit' aria-label='Fit or fill'><svg viewBox='0 0 24 24'><path d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/></svg></button>
     <button data-a='gaps' aria-label='Gaps'><svg viewBox='0 0 24 24'><rect x='3' y='3' width='7.5' height='18' rx='1.5'/><rect x='13.5' y='3' width='7.5' height='8' rx='1.5'/><rect x='13.5' y='14' width='7.5' height='7' rx='1.5'/></svg></button>
-    <button data-a='color' aria-label='Background color'><svg viewBox='0 0 24 24'><path d='M5 11.5L11.5 5l7 7-6.5 6.5a1.5 1.5 0 01-2.1 0L5 13.6a1.5 1.5 0 010-2.1z'/><path d='M8.5 3.5l3 1.5M5.2 12h13.3'/><path d='M20 15.5s1.5 1.9 1.5 3a1.5 1.5 0 01-3 0c0-1.1 1.5-3 1.5-3z' fill='currentColor' stroke='none'/></svg></button>
+    <button data-a='color' aria-label='Background'><svg viewBox='0 0 24 24'><path d='M11 3.5L3.5 11l7.5 7.5L18 11.5z'/><path d='M4.2 11.7h13.1L11 18z' fill='currentColor' stroke='none' opacity='.35'/><path d='M7.3 7.2C5.2 5 6.5 2.3 9.2 3.4'/><path d='M20 13.2s1.8 2.2 1.8 3.4a1.8 1.8 0 01-3.6 0c0-1.2 1.8-3.4 1.8-3.4z' fill='currentColor' stroke='none'/></svg></button>
     <button data-a='text' aria-label='Text'><svg viewBox='0 0 24 24'><path d='M5 6h14M12 6v13M9 19h6'/></svg></button>
   </div>
 </section>
@@ -439,19 +440,19 @@ function draw(cv,c,srcs,ui){
       x.fillText(msg,W/2,H/2);
     }
     if(ui.showSel&&c.ids.length>1&&G.slots[ui.sel]){
-      const r=G.slots[ui.sel];x.strokeStyle='#0a84ff';x.lineWidth=3*k;
+      const r=G.slots[ui.sel];x.strokeStyle='#5f7f5b';x.lineWidth=3*k;
       x.strokeRect(r.x+1.5*k,r.y+1.5*k,r.w-3*k,r.h-3*k);
     }
-    if(ui.hl!=null&&G.slots[ui.hl]){const r=G.slots[ui.hl];x.fillStyle='rgba(10,132,255,.38)';x.fillRect(r.x,r.y,r.w,r.h)}
+    if(ui.hl!=null&&G.slots[ui.hl]){const r=G.slots[ui.hl];x.fillStyle='rgba(95,127,91,.38)';x.fillRect(r.x,r.y,r.w,r.h)}
     if(ui.lm&&c.ids.length>1){
       if(c.free){
-        G.slots.forEach((r,i)=>{x.strokeStyle=i===ui.sel?'#0a84ff':'rgba(10,132,255,.55)';x.lineWidth=(i===ui.sel?3:1.5)*k;x.strokeRect(r.x+k,r.y+k,r.w-2*k,r.h-2*k)});
+        G.slots.forEach((r,i)=>{x.strokeStyle=i===ui.sel?'#5f7f5b':'rgba(95,127,91,.55)';x.lineWidth=(i===ui.sel?3:1.5)*k;x.strokeRect(r.x+k,r.y+k,r.w-2*k,r.h-2*k)});
         const r=G.slots[ui.sel];
         if(r)[[r.x,r.y],[r.x+r.w,r.y],[r.x,r.y+r.h],[r.x+r.w,r.y+r.h]].forEach(([px,py])=>{
-          x.beginPath();x.arc(px,py,8*k,0,7);x.fillStyle='#fff';x.fill();x.strokeStyle='#0a84ff';x.lineWidth=2.5*k;x.stroke()});
+          x.beginPath();x.arc(px,py,8*k,0,7);x.fillStyle='#fff';x.fill();x.strokeStyle='#5f7f5b';x.lineWidth=2.5*k;x.stroke()});
       }else{
         G.divs.forEach(d=>{
-          const len=34*k,th=6*k;x.fillStyle='#0a84ff';x.beginPath();
+          const len=34*k,th=6*k;x.fillStyle='#5f7f5b';x.beginPath();
           if(d.o==='v')x.roundRect(d.x-th/2,d.y+d.len/2-len/2,th,len,th/2);
           else x.roundRect(d.x+d.len/2-len/2,d.y-th/2,len,th,th/2);
           x.fill();
@@ -459,7 +460,7 @@ function draw(cv,c,srcs,ui){
       }
     }
     if(ui.gh){
-      x.fillStyle='rgba(10,132,255,.55)';const m=3*k;
+      x.fillStyle='rgba(95,127,91,.55)';const m=3*k;
       const fr=r=>{let {x:rx,y:ry,w:rw,h:rh}=r;if(rw<m){rx-=(m-rw)/2;rw=m}if(rh<m){ry-=(m-rh)/2;rh=m}x.fillRect(rx,ry,rw,rh)};
       const ct=G.content,gh=ui.gh,brd=gh==='border';
       if(brd||gh==='bt')fr({x:0,y:0,w:W,h:ct.y});
@@ -477,13 +478,13 @@ function draw(cv,c,srcs,ui){
       G.texts.forEach(it=>{
         if(it.key!==ui.edit)return;
         x.save();x.translate(it.x,it.y);x.rotate(it.t.rot*Math.PI/180);
-        x.setLineDash([6*k,4*k]);x.strokeStyle='#0a84ff';x.lineWidth=1.5*k;
+        x.setLineDash([6*k,4*k]);x.strokeStyle='#5f7f5b';x.lineWidth=1.5*k;
         x.strokeRect(-it.bw/2-6*k,-it.bh/2,it.bw+12*k,it.bh);x.restore();
       });
     }
     if(ui.chips){
       chipsOf(G).forEach(p=>{
-        x.fillStyle='#0a84ff';x.beginPath();x.arc(p.x,p.y,13*k,0,7);x.fill();
+        x.fillStyle='#5f7f5b';x.beginPath();x.arc(p.x,p.y,13*k,0,7);x.fill();
         x.fillStyle='#fff';x.font='600 '+(12*k)+'px '+sf;x.textAlign='center';x.textBaseline='middle';
         x.fillText('T+',p.x,p.y+0.5*k);
       });
@@ -521,7 +522,7 @@ function redo(){const s=S.redo.pop();if(!s)return;S.undo.push(snap());applySnap(
 let tt;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600)}
 function go(n){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+n));document.documentElement.classList.toggle('start',n==='import');syncThemeColor()}
-function syncThemeColor(){const st=document.documentElement.classList.contains('start');document.querySelector('meta[name=theme-color]').content=st?'#ffffff':document.documentElement.dataset.theme==='dark'?'#000000':'#f5f5f7'}
+function syncThemeColor(){const st=document.documentElement.classList.contains('start');document.querySelector('meta[name=theme-color]').content=st?'#ffffff':document.documentElement.dataset.theme==='dark'?'#1e1c1a':'#f5f5f7'}
 
 function updHeader(){
   $('#cnt').textContent=(S.cur+1)+' / '+S.collages.length;
