@@ -68,6 +68,11 @@ img.panda{width:min(56vw,230px);height:auto;display:block;pointer-events:none;-w
 @keyframes glassin{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
 #sheet .chip,#sheet .seg,#sheet .tg button,#sheet .flips button,#sheet .ti,#sheet .sm{background:var(--gchip)}
 #sheet .chip.on,#sheet .tg button.on,.chip.on{background:rgba(95,127,91,.14);color:var(--accent);box-shadow:inset 0 0 0 1px rgba(95,127,91,.35)}
+.allb{flex:none;width:30px;height:30px;border-radius:15px;display:grid;place-items:center;background:var(--gchip);color:var(--muted);box-shadow:inset 0 0 0 .5px var(--line);transition:background .2s,color .2s}
+.allb svg{width:17px;height:17px}
+.allb.on{background:rgba(95,127,91,.16);color:var(--accent);box-shadow:inset 0 0 0 1px rgba(95,127,91,.4)}
+.allb.on svg rect{fill:currentColor;fill-opacity:.25}
+.mrow{display:flex;align-items:center;gap:8px}
 .mh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-2px 2px 6px;min-height:22px}
 .mh b{font-size:14px;font-weight:600}
 .mh .swt{font-size:13px}
@@ -619,20 +624,25 @@ function setRatio(r){
   if(S.all.ratio){S.g.ratio=r;S.collages.forEach(c=>c.ratio=r)}else cur().ratio=r;
 }
 const mh=(title,grp,extra)=>`<div class='mh'><b>${title}</b>${grp?swHtml(grp):''}${extra||''}</div>`;
+// "All collages" toggle: a round stack button at the top-right of the menu. Turning it on asks first.
 function swHtml(grp){
-  return `<label class='swt'><span>All collages</span><input type='checkbox' data-all='${grp}' ${S.all[grp]?'checked':''}><i></i></label>`;
+  return `<button class='allb ${S.all[grp]?'on':''}' data-all='${grp}' aria-label='Apply to all collages' aria-pressed='${S.all[grp]}'><svg viewBox='0 0 24 24'><rect x='8' y='8' width='12' height='12' rx='2.5'/><path d='M4.5 15.5V6.5a2 2 0 012-2h9'/></svg></button>`;
 }
 function bindAll(sh){
-  sh.querySelectorAll('[data-all]').forEach(i=>i.onchange=()=>{
-    const grp=i.dataset.all,c=cur();S.all[grp]=i.checked;
-    if(!i.checked)return;
+  sh.querySelectorAll('[data-all]').forEach(i=>i.onclick=()=>{
+    const grp=i.dataset.all;
+    if(S.all[grp]){S.all[grp]=false;toast('This collage only');buildSheet();return}
+    ask('','','Apply to all collages',false,()=>{S.all[grp]=true;applyAll(grp);toast('Applied to all collages')},i);
+  });
+}
+function applyAll(grp){
+    const c=cur();
     pushUndo();
     if(grp==='ratio'){S.g.ratio=c.ratio;S.collages.forEach(q=>q.ratio=c.ratio)}
     else if(grp==='bg'){S.g.border=eff(c,'border');S.g.gap=eff(c,'gap');S.g.radius=eff(c,'radius')||0;const n=c.ids.length,li=effLayout(c);
       S.collages.forEach(q=>{q.border=null;q.gap=null;q.radius=null;q.bd={...(c.bd||{})};if(q!==c)q.gp=(!c.free&&!q.free&&q.ids.length===n&&effLayout(q)===li)?{...(c.gp||{})}:{}})}
     else{S.g.color=eff(c,'color');S.collages.forEach(q=>q.color=null)}
     refresh();
-  });
 }
 function slider(lbl,k,min,max,step,v,extra){
   return `<label class='sl'><span>${lbl}</span><input type='range' data-k='${k}' min='${min}' max='${max}' step='${step}' value='${v}'><b>${v}</b>${extra||''}</label>`;
@@ -699,9 +709,9 @@ function _buildSheet(sh,c){
     box.append(fb);
   }else if(S.tool==='ratio'){
     const isP=PRESETS.includes(c.ratio);
-    h=`<div class='chips' style='margin:0;flex-wrap:wrap;row-gap:6px;align-items:center'>`+
+    h=`<div class='mrow'><div class='chips' style='margin:0;flex:1;min-width:0'>`+
       PRESETS.map(r=>`<button class='chip ${c.ratio===r?'on':''}' data-r='${r}'>${r}</button>`).join('')+
-      `<button class='chip ${(!isP||S.custom)?'on':''}' data-r='custom'>Custom</button><span style='margin-left:auto'>${swHtml('ratio')}</span></div>`;
+      `<button class='chip ${(!isP||S.custom)?'on':''}' data-r='custom'>Custom</button></div>${swHtml('ratio')}</div>`;
     if(S.custom||!isP){const [a,b]=rWH(c.ratio);
       h+=`<div class='cust'><input id='ra' type='number' inputmode='decimal' min='1' value='${a}'> : <input id='rb' type='number' inputmode='decimal' min='1' value='${b}'></div>`}
     sh.innerHTML=h;bindAll(sh);
@@ -1248,7 +1258,7 @@ let askFn=null;
 function ask(title,sub,label,danger,fn,anchor){
   $('#ask .q').textContent=title||'';$('#ask .qs').textContent=sub||'';$('#askcard').classList.toggle('bare',!title);
   const ok=$('#askok');ok.textContent=label;ok.classList.toggle('danger',!!danger);
-  const r=$('#crow').getBoundingClientRect(),cd=$('#askcard');cd.style.bottom=(innerHeight-r.top+6)+'px';
+  const r=$('#crow').getBoundingClientRect(),cd=$('#askcard'),top=anchor?Math.min(r.top,anchor.getBoundingClientRect().top):r.top;cd.style.bottom=(innerHeight-top+6)+'px';
   cd.style.right=anchor?Math.max(10,innerWidth-anchor.getBoundingClientRect().right-8)+'px':'10px';
   askFn=fn;$('#ask').classList.add('on');
 }
