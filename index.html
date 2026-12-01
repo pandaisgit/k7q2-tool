@@ -141,7 +141,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .tools button.on{color:var(--accent);background:rgba(95,127,91,.13)}
 .tools button:disabled{opacity:.3}
 #ghost{position:fixed;width:86px;height:86px;border-radius:12px;background-size:cover;background-position:center;box-shadow:0 8px 24px rgba(0,0,0,.35);pointer-events:none;display:none;z-index:50;transform:translate(-50%,-50%) scale(1.05);opacity:.92}
-#toast{position:fixed;left:50%;bottom:130px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:18px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:100;white-space:nowrap}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translateX(-50%);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:18px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:100;white-space:nowrap}
 #toast.on{opacity:.95}
 #busy{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;z-index:110;color:#fff;font-size:17px}
 #busy.on{display:grid}
@@ -295,13 +295,13 @@ const IC_FH=`<svg viewBox='0 0 24 24'><path d='M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 
 const IC_RESET=`<svg viewBox='0 0 24 24'><path d='M4 12a8 8 0 108-8 8.6 8.6 0 00-6 2.5L4 8.5'/><path d='M4 4v4.5h4.5'/></svg>`;
 const IC_TRASH=`<svg viewBox='0 0 24 24'><path d='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'/></svg>`;
 const IC_PLUS=`<svg viewBox='0 0 24 24'><path d='M12 5v14M5 12h14'/></svg>`;
-const S={photos:[],collages:[],cur:0,sel:0,tool:null,editKey:null,gapHl:null,gpart:null,custom:false,undo:[],redo:[],hl:null,files:null,clean:false,touch:false,guides:[],all:{ratio:true,bg:true,color:true},ls:{v:2,font:0,size:1.2,bold:false,italic:false,color:null,wt:500,up:false,ls:0.12},g:{ratio:'9:16',border:5,gap:3,color:'#ffffff',radius:0}};
+const S={photos:[],collages:[],cur:0,sel:0,tool:null,editKey:null,gapHl:null,gpart:null,custom:false,undo:[],redo:[],hl:null,files:null,clean:false,touch:false,guides:[],all:{ratio:true,bg:true,color:true},ls:{v:2,font:0,size:1.2,bold:false,italic:false,color:null,wt:500,up:false,ls:0.12},g:{ratio:'9:16',border:5,gap:3,color:'#ffffff',radius:0,tex:{k:'',a:0.45,m:'all'}}};
 let K=1;
 const cur=()=>S.collages[S.cur];
 const eff=(c,k)=>c[k]!=null?c[k]:S.g[k];
 const rWH=r=>{const [a,b]=String(r).split(':').map(Number);return [a>0?a:1,b>0?b:1]};
 const defSlot=()=>({fit:false,zoom:1,ox:0,oy:0});
-const newCollage=r=>({ids:[],slots:[],layout:null,ratio:r||S.g.ratio,border:null,gap:null,radius:null,color:null,texts:{},w:{},gp:{},bd:{},free:null,fn:0,fh:false,fv:false});
+const newCollage=r=>({ids:[],slots:[],layout:null,ratio:r||S.g.ratio,border:null,gap:null,radius:null,color:null,tex:null,texts:{},w:{},gp:{},bd:{},free:null,fn:0,fh:false,fv:false});
 const newText=s=>({s,size:S.ls.size,font:S.ls.font,bold:S.ls.bold,italic:S.ls.italic,color:S.ls.color,wt:S.ls.wt,up:S.ls.up,ls:S.ls.ls,rot:0,dx:0,dy:0});
 const txt=(c,k)=>{const t=c.texts[k];return t&&t.s?t:null};
 const usesOf=id=>S.collages.reduce((n,c)=>n+(c.ids.includes(id)?1:0),0);
@@ -407,9 +407,48 @@ function fitText(x,it,W){
   it.bw=w;it.bh=f*1.25;return f;
 }
 
+/* ---------- background textures (procedural, seeded, cached at 1200px) ---------- */
+const TEXTURES=['Paper','Grain','Dust','Linen','Kraft','Vintage'];
+const TBLEND={Paper:'multiply',Grain:'overlay',Dust:'source-over',Linen:'soft-light',Kraft:'multiply',Vintage:'multiply'};
+const texCache={};
+function trng(seed){let s=seed%2147483647;if(s<=0)s+=2147483646;return()=>(s=s*16807%2147483647)/2147483647}
+function vnoise(w,h,cell,r){const gw=Math.ceil(w/cell)+2,g=new Float32Array(gw*(Math.ceil(h/cell)+2));for(let i=0;i<g.length;i++)g[i]=r();
+  return(x,y)=>{const gx=x/cell,gy=y/cell,x0=gx|0,y0=gy|0,fx=gx-x0,fy=gy-y0,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);
+    const a=g[y0*gw+x0],b=g[y0*gw+x0+1],c=g[(y0+1)*gw+x0],d=g[(y0+1)*gw+x0+1];return a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy}}
+function tGrain(x,w,h,r,amt){const im=x.getImageData(0,0,w,h),d=im.data;for(let i=0;i<d.length;i+=4){const n=(r()+r()+r()-1.5)*amt;d[i]+=n;d[i+1]+=n;d[i+2]+=n}x.putImageData(im,0,0)}
+function tFibers(x,w,h,r,n,dark,light,len){for(let i=0;i<n;i++){const px=r()*w,py=r()*h,a=r()*Math.PI*2,l=len*(.4+r());x.strokeStyle=r()<.5?dark:light;x.lineWidth=.5+r()*1;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+Math.cos(a)*l/2+(r()-.5)*8,py+Math.sin(a)*l/2+(r()-.5)*8,px+Math.cos(a)*l,py+Math.sin(a)*l);x.stroke()}}
+function tMottle(x,w,h,r,cell,tint,amt){const n1=vnoise(w,h,cell,r),n2=vnoise(w,h,cell/3,r),im=x.getImageData(0,0,w,h),d=im.data;for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){const v=(n1(xx,y)*.7+n2(xx,y)*.3-.5)*amt,i=(y*w+xx)*4;d[i]+=v+tint[0];d[i+1]+=v+tint[1];d[i+2]+=v+tint[2]}x.putImageData(im,0,0)}
+function textureOf(k){
+  if(texCache[k])return texCache[k];
+  const w=1200,h=1200,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),r=trng(k.length*977+13);
+  x.fillStyle='rgb(128,128,128)';x.fillRect(0,0,w,h);
+  if(k==='Grain')tGrain(x,w,h,r,64);
+  if(k==='Paper'){tMottle(x,w,h,r,140,[6,2,-8],50);tFibers(x,w,h,r,2600,'rgba(90,80,70,.3)','rgba(255,255,255,.45)',26);tGrain(x,w,h,r,20)}
+  if(k==='Kraft'){tMottle(x,w,h,r,120,[18,4,-26],48);tFibers(x,w,h,r,5000,'rgba(70,45,20,.35)','rgba(255,235,200,.4)',28);tGrain(x,w,h,r,24)}
+  if(k==='Linen'){for(let y=0;y<h;y+=3){x.fillStyle=`rgba(${r()<.5?255:40},${r()<.5?255:40},${r()<.5?255:40},${.05+r()*.12})`;x.fillRect(0,y,w,1.5)}for(let xx=0;xx<w;xx+=3){x.fillStyle=`rgba(${r()<.5?255:40},${r()<.5?255:40},${r()<.5?255:40},${.05+r()*.12})`;x.fillRect(xx,0,1.5,h)}tMottle(x,w,h,r,90,[0,0,0],22);tGrain(x,w,h,r,12)}
+  if(k==='Vintage'){tMottle(x,w,h,r,160,[10,4,-12],38);tGrain(x,w,h,r,30);
+    const g=x.createRadialGradient(w/2,h/2,w*.3,w/2,h/2,w*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.45)');x.fillStyle=g;x.fillRect(0,0,w,h);
+    for(let i=0;i<900;i++){x.fillStyle=`rgba(255,255,255,${.4+r()*.4})`;x.beginPath();x.arc(r()*w,r()*h,r()*1.8+.4,0,7);x.fill()}}
+  if(k==='Dust'){for(let i=0;i<5500;i++){const sz=r()<.9?r()*2+.4:r()*4+1.5;x.fillStyle=r()<.55?`rgba(255,255,255,${.5+r()*.5})`:`rgba(20,20,20,${.4+r()*.5})`;x.beginPath();x.arc(r()*w,r()*h,sz/2,0,7);x.fill()}
+    tFibers(x,w,h,r,22,'rgba(25,25,25,.6)','rgba(255,255,255,.75)',140);
+    x.strokeStyle='rgba(255,255,255,.35)';for(let i=0;i<6;i++){const sx=r()*w;x.lineWidth=.8;x.beginPath();x.moveTo(sx,r()*h*.3);x.lineTo(sx+(r()-.5)*10,h*(.6+r()*.4));x.stroke()}}
+  const im=x.getImageData(0,0,w,h),d=im.data;
+  if(TBLEND[k]==='multiply')for(let i=0;i<d.length;i+=4){d[i]=Math.min(255,d[i]+110);d[i+1]=Math.min(255,d[i+1]+110);d[i+2]=Math.min(255,d[i+2]+110)}
+  if(k==='Dust')for(let i=0;i<d.length;i+=4){const dv=d[i]-128;d[i+3]=Math.min(255,Math.abs(dv)*3);d[i]=d[i+1]=d[i+2]=dv>0?255:20}
+  x.putImageData(im,0,0);
+  return texCache[k]=c;
+}
+function drawTexture(x,W,H,tx){
+  if(!tx||!tx.k||!(tx.a>0))return;
+  const t=textureOf(tx.k),sc=Math.max(W,H)/t.width;
+  x.save();x.globalCompositeOperation=TBLEND[tx.k];x.globalAlpha=Math.min(1,tx.a);
+  x.drawImage(t,(W-t.width*sc)/2,(H-t.height*sc)/2,t.width*sc,t.height*sc);x.restore();
+}
+
 function draw(cv,c,srcs,ui){
   const W=cv.width,H=cv.height,x=cv.getContext('2d'),col=eff(c,'color');
   x.fillStyle=col;x.fillRect(0,0,W,H);
+  const tx=eff(c,'tex');if(tx&&tx.m==='border')drawTexture(x,W,H,tx);
   const G=geom(c,W,H);
   const rad=(eff(c,'radius')||0)/100*W;
   G.slots.forEach((r,i)=>{
@@ -435,6 +474,7 @@ function draw(cv,c,srcs,ui){
     else{x.textAlign='left';let cx=-it.bw/2;for(const ch of s){x.fillText(ch,cx,0);cx+=x.measureText(ch).width+t.ls*f}}
     x.restore();
   });
+  if(tx&&tx.m!=='border')drawTexture(x,W,H,tx);
   if(ui){
     const k=ui.k,sf=FONTS[0][1];
     if(!c.ids.length){
@@ -641,7 +681,7 @@ function applyAll(grp){
     if(grp==='ratio'){S.g.ratio=c.ratio;S.collages.forEach(q=>q.ratio=c.ratio)}
     else if(grp==='bg'){S.g.border=eff(c,'border');S.g.gap=eff(c,'gap');S.g.radius=eff(c,'radius')||0;const n=c.ids.length,li=effLayout(c);
       S.collages.forEach(q=>{q.border=null;q.gap=null;q.radius=null;q.bd={...(c.bd||{})};if(q!==c)q.gp=(!c.free&&!q.free&&q.ids.length===n&&effLayout(q)===li)?{...(c.gp||{})}:{}})}
-    else{S.g.color=eff(c,'color');S.collages.forEach(q=>q.color=null)}
+    else{S.g.color=eff(c,'color');S.g.tex={...(eff(c,'tex')||{k:'',a:.45,m:'all'})};S.collages.forEach(q=>{q.color=null;q.tex=null})}
     refresh();
 }
 function slider(lbl,k,min,max,step,v,extra){
@@ -758,11 +798,18 @@ function _buildSheet(sh,c){
       i.nextElementSibling.textContent=i.value;render()};
   }else if(S.tool==='color'){
     const cc=eff(c,'color'),inPal=SWATCHES.some(s=>s.toLowerCase()===cc.toLowerCase());
-    sh.innerHTML=`<div class='mh' style='justify-content:flex-end'>${swHtml('color')}</div><div class='swgrid'>`+
+    const tx=eff(c,'tex')||{k:'',a:.45,m:'all'};
+    sh.innerHTML=`<div class='mrow' style='margin-bottom:8px'><div class='chips' style='margin:0;flex:1;min-width:0'>`+['',...TEXTURES].map(k=>`<button class='chip sm2 ${tx.k===k?'on':''}' data-tx='${k}'>${k||'No texture'}</button>`).join('')+`</div>${swHtml('color')}</div>`+
+      (tx.k?`<div class='mrow' style='margin-bottom:8px'><div class='sl' style='margin:0;flex:1'><input type='range' id='txa' min='0' max='100' step='1' value='${Math.round(tx.a*100)}' aria-label='Texture strength'><b>${Math.round(tx.a*100)}</b></div><div class='seg' style='flex:none'><button data-tm='all' class='${tx.m!=='border'?'on':''}'>Everything</button><button data-tm='border' class='${tx.m==='border'?'on':''}'>Border</button></div></div>`:'')+
+      `<div class='swgrid'>`+
       SWATCHES.map(s=>`<button class='sw ${cc.toLowerCase()===s.toLowerCase()?'on':''}' data-c='${s}' style='background:${s}' aria-label='${s}'></button>`).join('')+
       `<label class='sw cus ${inPal?'':'filled on'}' style='${inPal?'':'background:'+cc}'>${inPal?IC_PLUS:''}<input type='color' value='${cc}'></label></div>`;
     bindAll(sh);
     sh.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{pushUndo();setVal('color',b.dataset.c,'color');buildSheet();render()});
+    const setTex=o=>setVal('tex',Object.assign({},tx,o),'color');
+    sh.querySelectorAll('[data-tx]').forEach(b=>b.onclick=()=>{pushUndo();setTex({k:b.dataset.tx});buildSheet();render()});
+    sh.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{pushUndo();setTex({m:b.dataset.tm});buildSheet();render()});
+    const ta=$('#txa');if(ta){ta.onpointerdown=pushUndo;ta.oninput=()=>{setTex({a:+ta.value/100});tx.a=+ta.value/100;ta.nextElementSibling.textContent=ta.value;render()}}
     const pi=sh.querySelector('input[type=color]');
     pi.onclick=pushUndo;pi.oninput=()=>{setVal('color',pi.value,'color');render()};
     pi.onchange=()=>buildSheet();
