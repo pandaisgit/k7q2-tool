@@ -31,7 +31,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .ib{width:36px;height:36px;border-radius:18px;display:grid;place-items:center;background:var(--chip)}
 #stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 6px) 8px 6px;background:var(--stage)}
 #cv{flex:none;touch-action:none;box-shadow:0 1px 3px rgba(0,0,0,.08),0 10px 30px rgba(0,0,0,.12)}
-.crow{display:flex;align-items:center;gap:5px;padding:4px 6px 2px;background:var(--bg)}
+.crow{display:flex;align-items:center;gap:5px;padding:4px 6px 8px;background:var(--bg)}
 .sm{flex:none;width:30px;height:30px;border-radius:15px;display:grid;place-items:center;background:var(--btn);border:.5px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.05),inset 0 1px 0 var(--spec);transition:transform .15s cubic-bezier(.3,1.4,.5,1)}
 .sm:active,.chip:active{transform:scale(.92)}
 .sm svg{width:16px;height:16px}
@@ -307,7 +307,7 @@ const IC_FH=`<svg viewBox='0 0 24 24'><path d='M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 
 const IC_RESET=`<svg viewBox='0 0 24 24'><path d='M4 12a8 8 0 108-8 8.6 8.6 0 00-6 2.5L4 8.5'/><path d='M4 4v4.5h4.5'/></svg>`;
 const IC_TRASH=`<svg viewBox='0 0 24 24'><path d='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'/></svg>`;
 const IC_PLUS=`<svg viewBox='0 0 24 24'><path d='M12 5v14M5 12h14'/></svg>`;
-const S={photos:[],collages:[],cur:0,sel:0,tool:null,editKey:null,gapHl:null,gpart:null,cmp:null,adjTab:'a',adjKey:'bri',fxClip:null,custom:false,undo:[],redo:[],hl:null,files:null,clean:false,touch:false,guides:[],all:{ratio:true,bg:true,color:true},ls:{v:2,font:0,size:1.2,bold:false,italic:false,color:null,wt:500,up:false,ls:0.12},g:{ratio:'9:16',border:5,gap:3,color:'#ffffff',radius:0,tex:{k:'',a:0.45,m:'all'}}};
+const S={photos:[],collages:[],cur:0,sel:0,tool:null,editKey:null,gapHl:null,gpart:null,tsnap:(()=>{try{return localStorage.getItem('tsnap')!=='0'}catch(e){return true}})(),cmp:null,adjTab:'a',adjKey:'bri',fxClip:null,custom:false,undo:[],redo:[],hl:null,files:null,clean:false,touch:false,guides:[],all:{ratio:true,bg:true,color:true},ls:{v:2,font:0,size:1.2,bold:false,italic:false,color:null,wt:500,up:false,ls:0.12},g:{ratio:'9:16',border:5,gap:3,color:'#ffffff',radius:0,tex:{k:'',a:0.45,m:'all'}}};
 let K=1;
 const cur=()=>S.collages[S.cur];
 const eff=(c,k)=>c[k]!=null?c[k]:S.g[k];
@@ -560,7 +560,7 @@ function draw(cv,c,srcs,ui){
     const k=ui.k,sf=FONTS[0][1];
     if(!c.ids.length){
       x.fillStyle=lum(col)>0.55?'rgba(0,0,0,.35)':'rgba(255,255,255,.5)';
-      const msg='Tap Photos to add pictures';x.font=(15*k)+'px '+sf;
+      const msg='Tap photos to add pictures';x.font=(15*k)+'px '+sf;
       const fz=Math.min(15*k,15*k*W*0.82/x.measureText(msg).width);
       x.font=fz+'px '+sf;x.textAlign='center';x.textBaseline='middle';
       x.fillText(msg,W/2,H/2);
@@ -707,7 +707,7 @@ function photosIfEmpty(){if(!cur().ids.length){S.tool='photos';S.editKey=null}}
 function addCollage(){
   const c=cur();
   if(!c.ids.length){toast('Add photos to this collage first');return}
-  pushUndo();S.collages.splice(S.cur+1,0,newCollage(c.ratio));S.cur++;S.sel=0;S.editKey=null;photosIfEmpty();
+  pushUndo();const nc=newCollage(c.ratio);if(!S.all.color){nc.color=eff(c,'color');const tx=eff(c,'tex');nc.tex=tx?{...tx}:null}S.collages.splice(S.cur+1,0,nc);S.cur++;S.sel=0;S.editKey=null;photosIfEmpty();
   refresh();scrollToUnused();
 }
 function setClean(v){
@@ -848,7 +848,7 @@ function _buildSheet(sh,c){
     if(!s){sh.innerHTML='';sh.style.display='none';return}
     const fx=s.fx||(s.fx={}),ph=S.photos[c.ids[S.sel]];
     const tab=S.adjTab,key=S.adjKey,ad=ADJ.find(q=>q[0]===key)||ADJ[1];
-    let h2=`<div class='mrow' style='margin-bottom:8px'><div class='chips' style='margin:0;flex:1;min-width:0'><button class='chip sm2 ${tab==='f'?'on':''}' data-tab='f'>Filters</button><button class='chip sm2 ${tab==='a'?'on':''}' data-tab='a'>Adjust</button></div>`+
+    let h2=`<div class='mrow' style='margin-bottom:8px'><div class='chips' style='margin:0;flex:1;min-width:0'><button class='chip sm2 ${tab==='a'?'on':''}' data-tab='a'>Adjust</button><button class='chip sm2 ${tab==='f'?'on':''}' data-tab='f'>Filters</button></div>`+
       `<button class='sm' id='fxr' aria-label='Reset photo'>${IC_RESET}</button><button class='allb' id='fxs' aria-label='Copy or match look'>${SVGI("<rect x='8' y='8' width='12' height='12' rx='2.5'/><path d='M4.5 15.5V6.5a2 2 0 012-2h9'/>")}</button></div>`;
     if(tab==='f'){
       h2+=`<div class='fltr'>`+Object.keys(FILTERS).map(n=>`<button class='${(fx.f||'Original')===n?'on':''}' data-flt='${n}'><canvas width='96' height='96'></canvas><span>${n}</span></button>`).join('')+`</div>`;
@@ -930,7 +930,10 @@ function _buildSheet(sh,c){
       $('#addt').onclick=addText;
     }else{
       const k=S.editKey,t=c.texts[k]||(c.texts[k]=newText(''));
-      sh.innerHTML=`<input class='ti' id='ti' type='text' maxlength='80' placeholder='Type here' enterkeyhint='done' value='${esc(t.s)}'>`+
+      const inGap=k==='bottom'||k[0]==='n';
+      sh.innerHTML=`<div class='mrow'><input class='ti' id='ti' style='flex:1;min-width:0' type='text' maxlength='80' placeholder='Type here' enterkeyhint='done' value='${esc(t.s)}'>`+
+        (inGap?`<button class='allb' id='tfit' aria-label='Fit gap to text'>${SVGI("<path d='M4 4h16M4 20h16M12 7v10M9 9.5l3-3 3 3M9 14.5l3 3 3-3'/>")}</button>`:'')+
+        `<button class='allb ${S.tsnap?'on':''}' id='tsn' aria-label='Snapping' aria-pressed='${S.tsnap}'>${SVGI("<path d='M6 4v8a6 6 0 0012 0V4h-4v8a2 2 0 01-4 0V4z'/><path d='M6 8h4M14 8h4'/>")}</button></div>`+
         `<div class='chips' id='tst'>`+STYLES.map((st,i)=>`<button class='chip sm2 ${styleOn(t,st)?'on':''}' data-st='${i}' style="font-family:${FONTS[st[1]][1].replace(/"/g,"'")};font-weight:${st[2]};letter-spacing:${st[4]}em;${st[3]?'text-transform:uppercase;':''}${st[5]?'font-style:italic;':''}">${st[0]}</button>`).join('')+`</div>`+
         `<div class='chips' style='margin-top:6px'>`+FONTS.map((f,i)=>`<button class='chip sm2 ${t.font===i?'on':''}' data-f='${i}'>${f[0]}</button>`).join('')+`</div>`+
         `<div class='sl trz'><span class='tg'><button id='tb' class='${t.bold?'on':''}'><b>B</b></button><button id='tit' class='${t.italic?'on':''}'><i>I</i></button><button id='tup' class='${t.up?'on':''}' aria-label='Capitals' style='font-size:11px;font-weight:600'>AA</button></span><input type='range' data-k='size' min='0.3' max='5' step='0.05' value='${+t.size.toFixed(2)}' aria-label='Size'><b>${+t.size.toFixed(2)}</b><button class='sm' id='trs' aria-label='Reset position'>${IC_RESET}</button><button class='sm' id='trm' aria-label='Delete text'>${IC_TRASH}</button></div>`+
@@ -955,6 +958,9 @@ function _buildSheet(sh,c){
       const tb=$('#tb'),tit=$('#tit');
       tb.onclick=()=>{pushUndo();t.bold=!t.bold;t.wt=null;S.ls.bold=t.bold;S.ls.wt=null;buildSheet();render()};
       $('#tup').onclick=()=>{pushUndo();t.up=!t.up;S.ls.up=t.up;buildSheet();render()};
+      $('#tsn').onclick=()=>{S.tsnap=!S.tsnap;try{localStorage.setItem('tsnap',S.tsnap?'1':'0')}catch(e){}toast(S.tsnap?'Snapping on':'Snapping off');buildSheet()};
+      const tf=$('#tfit');if(tf)tf.onclick=()=>{pushUndo();const v=+(BASEFS*t.size*1.25*100).toFixed(2);
+        if(k==='bottom')c.bd=Object.assign({},c.bd,{b:Math.max(v,0)});else{c.gp=c.gp||{};c.gp[k]=v}toast('Gap fitted to text');render()};
       tit.onclick=()=>{pushUndo();t.italic=!t.italic;S.ls.italic=t.italic;buildSheet();render()};
       const dots=sh.querySelectorAll('[data-tc]');
       dots.forEach(b=>b.onclick=()=>{
@@ -1159,10 +1165,10 @@ cv.addEventListener('pointermove',e=>{
     fitText(cv.getContext('2d'),it,W);
     const bx=it.x-t.dx*W,by=it.y-t.dy*H,ct=G.content,thr=9*K,half=it.bw/2;
     let px=bx+gs.t0.dx*W+gs.ax,py=by+gs.t0.dy*H+gs.ay;
-    let bX=thr,aX=0,gX=null;
+    let bX=S.tsnap?thr:-1,aX=0,gX=null;
     [[-half,ct.x],[0,W/2],[half,ct.x+ct.w]].forEach(([o,tg])=>{const d=tg-(px+o);if(Math.abs(d)<bX){bX=Math.abs(d);aX=d;gX=tg}});
     const ys=[H/2,...G.gaps.map(g=>g.y+g.h/2),G.bottom.y+G.bottom.h/2];
-    let bY=thr,aY=0,gY=null;
+    let bY=S.tsnap?thr:-1,aY=0,gY=null;
     ys.forEach(tg=>{const d=tg-py;if(Math.abs(d)<bY){bY=Math.abs(d);aY=d;gY=tg}});
     px+=aX;py+=aY;S.guides=[];
     if(gX!=null)S.guides.push({o:'v',p:gX-ct.x});
