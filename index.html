@@ -186,11 +186,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .lfoot{padding:10px 16px 12px;border-top:1px solid var(--line);display:flex;align-items:center;gap:14px}
 .pop{position:fixed;inset:0;z-index:90;display:none;background:rgba(0,0,0,.12)}
 .pop.on{display:block}
-.pcard{position:absolute;right:10px;animation-timing-function:cubic-bezier(.2,.9,.3,1.15)!important;width:min(272px,calc(100% - 20px));border-radius:22px;overflow:hidden;background:var(--glass2);-webkit-backdrop-filter:blur(28px) saturate(1.8);backdrop-filter:blur(28px) saturate(1.8);border:.5px solid var(--gedge);box-shadow:0 14px 44px rgba(0,0,0,.22),inset 0 1px 0 var(--spec);transform-origin:90% 100%;animation:popin .18s ease-out}
-.pcard button{display:flex;width:100%;align-items:center;gap:12px;padding:11px 14px;text-align:left;font-size:16px}
+.pcard{position:absolute;right:10px;animation-timing-function:cubic-bezier(.2,.9,.3,1.15)!important;width:max-content;max-width:calc(100% - 20px);min-width:0;--w0:min(272px,calc(100% - 20px));border-radius:22px;overflow:hidden;background:var(--glass2);-webkit-backdrop-filter:blur(28px) saturate(1.8);backdrop-filter:blur(28px) saturate(1.8);border:.5px solid var(--gedge);box-shadow:0 14px 44px rgba(0,0,0,.22),inset 0 1px 0 var(--spec);transform-origin:90% 100%;animation:popin .18s ease-out}
+.pcard button{display:flex;width:100%;align-items:center;gap:11px;padding:11px 18px 11px 14px;text-align:left;font-size:16px;white-space:nowrap}
 .pcard button+button{border-top:.5px solid var(--line)}
 .pcard button:active{background:rgba(120,120,128,.2)}
-.pcard button span{flex:1;display:flex;flex-direction:column;line-height:1.25}
+.pcard button span{display:flex;flex-direction:column;line-height:1.25}
 .pcard small{color:var(--muted);font-size:12px}
 .pcard svg{width:20px;height:20px;flex:none}
 .pcard .danger{color:inherit}
@@ -271,10 +271,10 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
 
 <div id='act' class='pop'>
   <div class='pcard' id='pcard' role='menu'>
-    <button data-o='reset' role='menuitem'><span>Reset this collage</span><svg viewBox='0 0 24 24'><path d='M4 12a8 8 0 108-8 8.6 8.6 0 00-6 2.5L4 8.5'/><path d='M4 4v4.5h4.5'/></svg></button>
-    <button data-o='del' role='menuitem'><span>Delete this collage</span><svg viewBox='0 0 24 24'><path d='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'/></svg></button>
-    <button data-o='clear' role='menuitem'><span>Clear all collages</span><svg viewBox='0 0 24 24'><rect x='3' y='7' width='14' height='14' rx='2'/><path d='M7 3h12a2 2 0 012 2v12M7.5 11.5l5 5M12.5 11.5l-5 5'/></svg></button>
-    <button data-o='scratch' role='menuitem'><span>Start from scratch</span><svg viewBox='0 0 24 24'><path d='M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z'/><path d='M14 3v5h5M12 11v6M9 14h6'/></svg></button>
+    <button data-o='reset' role='menuitem'><svg viewBox='0 0 24 24'><path d='M4 12a8 8 0 108-8 8.6 8.6 0 00-6 2.5L4 8.5'/><path d='M4 4v4.5h4.5'/></svg><span>Reset this collage</span></button>
+    <button data-o='del' role='menuitem'><svg viewBox='0 0 24 24'><path d='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'/></svg><span>Delete this collage</span></button>
+    <button data-o='clear' role='menuitem'><svg viewBox='0 0 24 24'><rect x='3' y='7' width='14' height='14' rx='2'/><path d='M7 3h12a2 2 0 012 2v12M7.5 11.5l5 5M12.5 11.5l-5 5'/></svg><span>Clear all collages</span></button>
+    <button data-o='scratch' role='menuitem'><svg viewBox='0 0 24 24'><path d='M10 4l1.6 4.4L16 10l-4.4 1.6L10 16l-1.6-4.4L4 10l4.4-1.6z'/><path d='M17.5 3.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7zM17.5 15l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z'/></svg><span>Start from scratch</span></button>
   </div>
 </div>
 
@@ -419,42 +419,31 @@ function fitText(x,it,W){
   it.bw=w;it.bh=f*1.25;return f;
 }
 
-/* ---------- background textures (procedural, seeded, cached at 1200px) ---------- */
-const TEXTURES=['Paper','Grain','Dust','Linen','Kraft','Vintage'];
-const TBLEND={Paper:'multiply',Grain:'overlay',Dust:'source-over',Linen:'soft-light',Kraft:'multiply',Vintage:'multiply'};
-const texCache={};
+/* ---------- background textures: signed light/dark maps applied per pixel, so they show on any colour ---------- */
+const TEXTURES=['Grain','Riso','Glow'];
+const texMaps={};
 function trng(seed){let s=seed%2147483647;if(s<=0)s+=2147483646;return()=>(s=s*16807%2147483647)/2147483647}
 function vnoise(w,h,cell,r){const gw=Math.ceil(w/cell)+2,g=new Float32Array(gw*(Math.ceil(h/cell)+2));for(let i=0;i<g.length;i++)g[i]=r();
   return(x,y)=>{const gx=x/cell,gy=y/cell,x0=gx|0,y0=gy|0,fx=gx-x0,fy=gy-y0,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);
     const a=g[y0*gw+x0],b=g[y0*gw+x0+1],c=g[(y0+1)*gw+x0],d=g[(y0+1)*gw+x0+1];return a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy}}
-function tGrain(x,w,h,r,amt){const im=x.getImageData(0,0,w,h),d=im.data;for(let i=0;i<d.length;i+=4){const n=(r()+r()+r()-1.5)*amt;d[i]+=n;d[i+1]+=n;d[i+2]+=n}x.putImageData(im,0,0)}
-function tFibers(x,w,h,r,n,dark,light,len){for(let i=0;i<n;i++){const px=r()*w,py=r()*h,a=r()*Math.PI*2,l=len*(.4+r());x.strokeStyle=r()<.5?dark:light;x.lineWidth=.5+r()*1;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+Math.cos(a)*l/2+(r()-.5)*8,py+Math.sin(a)*l/2+(r()-.5)*8,px+Math.cos(a)*l,py+Math.sin(a)*l);x.stroke()}}
-function tMottle(x,w,h,r,cell,tint,amt){const n1=vnoise(w,h,cell,r),n2=vnoise(w,h,cell/3,r),im=x.getImageData(0,0,w,h),d=im.data;for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){const v=(n1(xx,y)*.7+n2(xx,y)*.3-.5)*amt,i=(y*w+xx)*4;d[i]+=v+tint[0];d[i+1]+=v+tint[1];d[i+2]+=v+tint[2]}x.putImageData(im,0,0)}
-function textureOf(k){
-  if(texCache[k])return texCache[k];
-  const w=1200,h=1200,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),r=trng(k.length*977+13);
-  x.fillStyle='rgb(128,128,128)';x.fillRect(0,0,w,h);
-  if(k==='Grain')tGrain(x,w,h,r,64);
-  if(k==='Paper'){tMottle(x,w,h,r,140,[6,2,-8],50);tFibers(x,w,h,r,2600,'rgba(90,80,70,.3)','rgba(255,255,255,.45)',26);tGrain(x,w,h,r,20)}
-  if(k==='Kraft'){tMottle(x,w,h,r,120,[18,4,-26],48);tFibers(x,w,h,r,5000,'rgba(70,45,20,.35)','rgba(255,235,200,.4)',28);tGrain(x,w,h,r,24)}
-  if(k==='Linen'){for(let y=0;y<h;y+=3){x.fillStyle=`rgba(${r()<.5?255:40},${r()<.5?255:40},${r()<.5?255:40},${.05+r()*.12})`;x.fillRect(0,y,w,1.5)}for(let xx=0;xx<w;xx+=3){x.fillStyle=`rgba(${r()<.5?255:40},${r()<.5?255:40},${r()<.5?255:40},${.05+r()*.12})`;x.fillRect(xx,0,1.5,h)}tMottle(x,w,h,r,90,[0,0,0],22);tGrain(x,w,h,r,12)}
-  if(k==='Vintage'){tMottle(x,w,h,r,160,[10,4,-12],38);tGrain(x,w,h,r,30);
-    const g=x.createRadialGradient(w/2,h/2,w*.3,w/2,h/2,w*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.45)');x.fillStyle=g;x.fillRect(0,0,w,h);
-    for(let i=0;i<900;i++){x.fillStyle=`rgba(255,255,255,${.4+r()*.4})`;x.beginPath();x.arc(r()*w,r()*h,r()*1.8+.4,0,7);x.fill()}}
-  if(k==='Dust'){for(let i=0;i<5500;i++){const sz=r()<.9?r()*2+.4:r()*4+1.5;x.fillStyle=r()<.55?`rgba(255,255,255,${.5+r()*.5})`:`rgba(20,20,20,${.4+r()*.5})`;x.beginPath();x.arc(r()*w,r()*h,sz/2,0,7);x.fill()}
-    tFibers(x,w,h,r,22,'rgba(25,25,25,.6)','rgba(255,255,255,.75)',140);
-    x.strokeStyle='rgba(255,255,255,.35)';for(let i=0;i<6;i++){const sx=r()*w;x.lineWidth=.8;x.beginPath();x.moveTo(sx,r()*h*.3);x.lineTo(sx+(r()-.5)*10,h*(.6+r()*.4));x.stroke()}}
-  const im=x.getImageData(0,0,w,h),d=im.data;
-  if(TBLEND[k]==='multiply')for(let i=0;i<d.length;i+=4){d[i]=Math.min(255,d[i]+110);d[i+1]=Math.min(255,d[i+1]+110);d[i+2]=Math.min(255,d[i+2]+110)}
-  if(k==='Dust')for(let i=0;i<d.length;i+=4){const dv=d[i]-128;d[i+3]=Math.min(255,Math.abs(dv)*3);d[i]=d[i+1]=d[i+2]=dv>0?255:20}
-  x.putImageData(im,0,0);
-  return texCache[k]=c;
+const gss=r=>(r()+r()+r()+r()-2)/2;
+function texMap(k){// 1024² map of values in about [-1,1]: negative darkens, positive lightens
+  if(texMaps[k])return texMaps[k];
+  const w=1024,h=1024,L=new Float32Array(w*h),r=trng(k.length*977+13);
+  if(k==='Riso'){const m=vnoise(w,h,60,r);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,cl=((x>>1)*7919+(y>>1)*104729)%97/97;L[i]=(r()<.5+(m(x,y)-.5)*.6?-1:1)*(.18+cl*.25)+gss(r)*.15}}
+  else for(let i=0;i<L.length;i++)L[i]=gss(r)*.42;
+  return texMaps[k]={w,h,L};
 }
 function drawTexture(x,W,H,tx){
-  if(!tx||!tx.k||!(tx.a>0))return;
-  const t=textureOf(tx.k),sc=Math.max(W,H)/t.width;
-  x.save();x.globalCompositeOperation=TBLEND[tx.k];x.globalAlpha=Math.min(1,tx.a);
-  x.drawImage(t,(W-t.width*sc)/2,(H-t.height*sc)/2,t.width*sc,t.height*sc);x.restore();
+  if(!tx||!TEXTURES.includes(tx.k)||!(tx.a>0))return;
+  const M=texMap(tx.k==='Glow'?'Grain':tx.k),im=x.getImageData(0,0,W,H),d=im.data,a=Math.min(1,tx.a);
+  const s=M.w/Math.max(W,H,1),glow=tx.k==='Glow';
+  for(let y=0,j=0;y<H;y++){const my=((y*s)|0)%M.h*M.w,gy=y/H-.15;
+    for(let xx=0;xx<W;xx++,j+=4){let v=M.L[my+((xx*s)|0)%M.w];
+      if(glow){const gx=xx/W-.25;v=(.32-Math.sqrt(gx*gx+gy*gy)*.55)+v*.29}
+      v*=a;if(v>1)v=1;else if(v<-1)v=-1;
+      if(v<0){d[j]*=1+v;d[j+1]*=1+v;d[j+2]*=1+v}else{d[j]+=(255-d[j])*v;d[j+1]+=(255-d[j+1])*v;d[j+2]+=(255-d[j+2])*v}}}
+  x.putImageData(im,0,0);
 }
 
 /* ---------- photo adjustments: filters + light controls, applied per photo ---------- */
@@ -909,9 +898,9 @@ function _buildSheet(sh,c){
       i.nextElementSibling.textContent=i.value;render()};
   }else if(S.tool==='color'){
     const cc=eff(c,'color'),inPal=SWATCHES.some(s=>s.toLowerCase()===cc.toLowerCase());
-    const tx=eff(c,'tex')||{k:'',a:.45,m:'all'};
-    sh.innerHTML=`<div class='mrow' style='margin-bottom:8px'><div class='chips' style='margin:0;flex:1;min-width:0'>`+['',...TEXTURES].map(k=>`<button class='chip sm2 ${tx.k===k?'on':''}' data-tx='${k}'>${k||'No texture'}</button>`).join('')+`</div>${swHtml('color')}</div>`+
-      (tx.k?`<div class='mrow' style='margin-bottom:8px'><div class='sl' style='margin:0;flex:1'><input type='range' id='txa' min='0' max='100' step='1' value='${Math.round(tx.a*100)}' aria-label='Texture strength'><b>${Math.round(tx.a*100)}</b></div><div class='seg' style='flex:none'><button data-tm='all' class='${tx.m!=='border'?'on':''}'>Everything</button><button data-tm='border' class='${tx.m==='border'?'on':''}'>Border</button></div></div>`:'')+
+    const tx=eff(c,'tex')||{k:'',a:.45,m:'all'},tk=TEXTURES.includes(tx.k)?tx.k:'';
+    sh.innerHTML=`<div class='mrow' style='margin-bottom:8px'><div class='chips' style='margin:0;flex:1;min-width:0'>`+['',...TEXTURES].map(k=>`<button class='chip sm2 ${tk===k?'on':''}' data-tx='${k}'>${k||'No texture'}</button>`).join('')+`</div>${swHtml('color')}</div>`+
+      (tk?`<div class='mrow' style='margin-bottom:8px'><div class='sl' style='margin:0;flex:1'><input type='range' id='txa' min='0' max='100' step='1' value='${Math.round(tx.a*100)}' aria-label='Texture strength'><b>${Math.round(tx.a*100)}</b></div><div class='seg' style='flex:none'><button data-tm='all' class='${tx.m!=='border'?'on':''}'>Everything</button><button data-tm='border' class='${tx.m==='border'?'on':''}'>Border</button></div></div>`:'')+
       `<div class='swgrid'>`+
       SWATCHES.map(s=>`<button class='sw ${cc.toLowerCase()===s.toLowerCase()?'on':''}' data-c='${s}' style='background:${s}' aria-label='${s}'></button>`).join('')+
       `<label class='sw cus ${inPal?'':'filled on'}' style='${inPal?'':'background:'+cc}'>${inPal?IC_PLUS:''}<input type='color' value='${cc}'></label></div>`;
