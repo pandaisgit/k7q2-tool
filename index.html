@@ -72,7 +72,10 @@ img.panda{width:min(56vw,230px);height:auto;display:block;pointer-events:none;-w
 .allb svg{width:17px;height:17px}
 .allb.on{background:rgba(95,127,91,.16);color:var(--accent);box-shadow:inset 0 0 0 1px rgba(95,127,91,.4)}
 .allb.on svg rect{fill:currentColor;fill-opacity:.25}
-.mrow{display:flex;align-items:center;gap:8px}
+.mrow{display:flex;align-items:center;gap:8px;position:relative}
+.snapmsg{position:absolute;top:50%;transform:translateY(-50%) scale(.9);opacity:0;padding:4px 10px;border-radius:12px;font-size:12.5px;white-space:nowrap;background:rgba(95,127,91,.14);color:var(--accent);box-shadow:inset 0 0 0 1px rgba(95,127,91,.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:opacity .2s,transform .25s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
+.snapmsg.in{opacity:1;transform:translateY(-50%) scale(1)}
+[data-theme=dark] .snapmsg{background:rgba(42,39,37,.9)}
 .fltr{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:3px}
 .fltr button{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--muted)}
 .fltr canvas{width:50px;height:50px;border-radius:11px;display:block}
@@ -84,7 +87,7 @@ img.panda{width:min(56vw,230px);height:auto;display:block;pointer-events:none;-w
 .dials i svg{width:19px;height:19px}
 .dials button.on i{box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--accent)}
 .dials button.on{color:var(--accent);font-weight:600}
-.dials button.set::after{content:'';position:absolute;top:2px;right:6px;width:6px;height:6px;border-radius:3px;background:var(--accent)}
+.dials button.set i{background:rgba(95,127,91,.16);color:var(--accent)}
 .mh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-2px 2px 6px;min-height:22px}
 .mh b{font-size:14px;font-weight:600}
 .mh .swt{font-size:13px}
@@ -148,9 +151,14 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .lay canvas{display:block;border-radius:4px}
 .lay.on{border-color:rgba(95,127,91,.45)}
 .tools{display:flex;justify-content:space-around;margin:4px 10px 8px;padding:3px;border-radius:26px;background:var(--bar);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);border:.5px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.08),inset 0 1px 0 var(--spec)}
-.tools button{flex:1;display:grid;place-items:center;color:var(--muted);padding:8px 0;border-radius:22px;transition:background .2s,color .2s}
-.tools button svg{width:23px;height:23px}
-.tools button.on{color:var(--accent);background:rgba(95,127,91,.13)}
+.tools{position:relative}
+.tools button{flex:1;display:grid;place-items:center;color:var(--muted);padding:8px 0;border-radius:22px;transition:color .2s;position:relative;z-index:2}
+.tools button svg{width:23px;height:23px;transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.tools .lens{position:absolute;z-index:1;top:3px;width:44px;border-radius:20px;background:rgba(255,255,255,.92);box-shadow:0 4px 14px rgba(0,0,0,.16),inset 0 0 0 .5px rgba(0,0,0,.06),inset 0 1px 0 #fff;opacity:0;transform:scale(.8);transition:left .35s cubic-bezier(.3,1.5,.5,1),transform .35s cubic-bezier(.3,1.5,.5,1),opacity .2s;pointer-events:none}
+.tools .lens.on{opacity:1;transform:scale(1.18)}
+[data-theme=dark] .tools .lens{background:#3a3633;box-shadow:0 4px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08)}
+.tools button.on{color:var(--accent)}
+.tools button.on svg{transform:scale(1.14)}
 .tools button:disabled{opacity:.3}
 #ghost{position:fixed;width:86px;height:86px;border-radius:12px;background-size:cover;background-position:center;box-shadow:0 8px 24px rgba(0,0,0,.35);pointer-events:none;display:none;z-index:50;transform:translate(-50%,-50%) scale(1.05);opacity:.92}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translateX(-50%);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:18px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:100;white-space:nowrap}
@@ -247,7 +255,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
   </div>
   <div id='area'><div id='tray'></div><div id='sheet'></div></div>
   </div>
-  <div class='tools ui' id='tools'>
+  <div class='tools ui' id='tools'><span class='lens' aria-hidden='true'></span>
     <button data-a='undo' aria-label='Undo'><svg viewBox='0 0 24 24'><path d='M9 14L4 9l5-5'/><path d='M4 9h10a6 6 0 010 12h-3'/></svg></button>
     <button data-a='redo' aria-label='Redo'><svg viewBox='0 0 24 24'><path d='M15 14l5-5-5-5'/><path d='M20 9H10a6 6 0 000 12h3'/></svg></button>
     <button data-a='photos' aria-label='Photos'><svg viewBox='0 0 24 24'><rect x='3' y='6' width='14' height='14' rx='2'/><path d='M7 3h12a2 2 0 012 2v12'/><path d='M3 16l4-4 4 4 3-3 3 3'/></svg></button>
@@ -661,6 +669,12 @@ function updTray(){
     b.textContent=show?n:'';b.style.display=show?'grid':'none';
   });
 }
+function placeLens(){
+  const L=$('#tools .lens'),b=document.querySelector(`#tools button[data-a="${S.tool}"]`);if(!L)return;
+  if(!b){L.classList.remove('on');return}
+  L.style.height=b.offsetHeight+'px';L.style.left=(b.offsetLeft+b.offsetWidth/2-22)+'px';L.classList.add('on');
+}
+addEventListener('resize',()=>{try{placeLens()}catch(e){}});
 function updNav(){
   const last=S.cur===S.collages.length-1;
   $('#prev').style.opacity=S.cur===0?.35:1;
@@ -668,6 +682,7 @@ function updNav(){
   document.querySelectorAll('#tools button').forEach(b=>{
     b.classList.toggle('on',b.dataset.a===S.tool);
   });
+  placeLens();
   document.querySelector('[data-a=layout]').disabled=cur().ids.length<2;
 }
 function refresh(){updHeader();updTray();updNav();buildSheet();render()}
@@ -908,7 +923,7 @@ function _buildSheet(sh,c){
     const cc=eff(c,'color'),inPal=SWATCHES.some(s=>s.toLowerCase()===cc.toLowerCase());
     const tx=eff(c,'tex')||{k:'',a:.45,m:'all'},tk=TEXTURES.includes(tx.k)?tx.k:'';
     sh.innerHTML=`<div class='mrow' style='margin-bottom:8px'><div class='chips' style='margin:0;flex:1;min-width:0'>`+['',...TEXTURES].map(k=>`<button class='chip sm2 ${tk===k?'on':''}' data-tx='${k}'>${k||'No texture'}</button>`).join('')+`</div>${swHtml('color')}</div>`+
-      (tk?`<div class='mrow' style='margin-bottom:8px'><div class='sl' style='margin:0;flex:1'><input type='range' id='txa' min='0' max='100' step='1' value='${Math.round(tx.a*100)}' aria-label='Texture strength'><b>${Math.round(tx.a*100)}</b></div><div class='seg' style='flex:none'><button data-tm='all' class='${tx.m!=='border'?'on':''}'>Everything</button><button data-tm='border' class='${tx.m==='border'?'on':''}'>Border</button></div></div>`:'')+
+      (tk?`<div class='mrow' style='margin-bottom:8px'><div class='sl' style='margin:0;flex:1'><input type='range' id='txa' min='0' max='100' step='1' value='${Math.round(tx.a*100)}' aria-label='Texture strength'><b>${Math.round(tx.a*100)}</b></div><div class='chips' style='margin:0;flex:none'><button data-tm='all' class='chip sm2 ${tx.m!=='border'?'on':''}'>Everything</button><button data-tm='border' class='chip sm2 ${tx.m==='border'?'on':''}'>Border</button></div></div>`:'')+
       `<div class='swgrid'>`+
       SWATCHES.map(s=>`<button class='sw ${cc.toLowerCase()===s.toLowerCase()?'on':''}' data-c='${s}' style='background:${s}' aria-label='${s}'></button>`).join('')+
       `<label class='sw cus ${inPal?'':'filled on'}' style='${inPal?'':'background:'+cc}'>${inPal?IC_PLUS:''}<input type='color' value='${cc}'></label></div>`;
@@ -955,7 +970,11 @@ function _buildSheet(sh,c){
       const tb=$('#tb'),tit=$('#tit');
       tb.onclick=()=>{pushUndo();t.bold=!t.bold;t.wt=null;S.ls.bold=t.bold;S.ls.wt=null;buildSheet();render()};
       $('#tup').onclick=()=>{pushUndo();t.up=!t.up;S.ls.up=t.up;buildSheet();render()};
-      $('#tsn').onclick=()=>{S.tsnap=!S.tsnap;try{localStorage.setItem('tsnap',S.tsnap?'1':'0')}catch(e){}toast(S.tsnap?'Snapping on':'Snapping off');buildSheet()};
+      $('#tsn').onclick=()=>{S.tsnap=!S.tsnap;try{localStorage.setItem('tsnap',S.tsnap?'1':'0')}catch(e){}buildSheet();
+        const m=$('#tsn'),row=m&&m.parentNode;if(!row)return;
+        const msg=document.createElement('span');msg.className='snapmsg';msg.textContent=S.tsnap?'Snapping on':'Snapping off';
+        msg.style.right=(row.clientWidth-m.offsetLeft+6)+'px';row.append(msg);
+        requestAnimationFrame(()=>msg.classList.add('in'));setTimeout(()=>{msg.classList.remove('in');setTimeout(()=>msg.remove(),300)},1500)};
       const tf=$('#tfit');if(tf)tf.onclick=()=>{pushUndo();const v=+(BASEFS*t.size*1.25*100).toFixed(2);
         if(k==='bottom')c.bd=Object.assign({},c.bd,{b:Math.max(v,0)});else{c.gp=c.gp||{};c.gp[k]=v}toast('Gap fitted to text');render()};
       tit.onclick=()=>{pushUndo();t.italic=!t.italic;S.ls.italic=t.italic;buildSheet();render()};
