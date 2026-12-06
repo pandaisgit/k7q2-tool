@@ -133,6 +133,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .row2{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
 .trw{gap:6px}
 .sl.trz{gap:6px;margin-top:6px}
+.sl.trop{margin-top:6px;gap:8px}
+.sl.trop>span{width:auto;display:grid;place-items:center;color:var(--muted)}
+.sl.trop>span svg{width:18px;height:18px}
+.sl.trop b{width:40px}
 .sl.trz>span.tg{width:auto;display:flex;gap:4px}
 .sl.trz .tg button{width:30px;height:30px;border-radius:15px}
 .sl.trz b{width:30px}
@@ -555,7 +559,7 @@ function draw(cv,c,srcs,ui){
   G.texts.forEach(it=>{
     const f=fitText(x,it,W),t=it.t,s=dispS(t);
     x.save();x.translate(it.x,it.y);x.rotate(t.rot*Math.PI/180);
-    x.fillStyle=t.color||auto;x.textBaseline='middle';
+    x.fillStyle=t.color||auto;x.textBaseline='middle';x.globalAlpha=t.op!=null?t.op:1;
     if(!t.ls){x.textAlign='center';x.fillText(s,0,0)}
     else{x.textAlign='left';let cx=-it.bw/2;for(const ch of s){x.fillText(ch,cx,0);cx+=x.measureText(ch).width+t.ls*f}}
     x.restore();
@@ -950,7 +954,8 @@ function _buildSheet(sh,c){
         `<div class='chips' style='margin-top:6px'>`+FONTS.map((f,i)=>`<button class='chip sm2 ${t.font===i?'on':''}' data-f='${i}'>${f[0]}</button>`).join('')+`</div>`+
         `<div class='sl trz'><span class='tg'><button id='tb' class='${t.bold?'on':''}'><b>B</b></button><button id='tit' class='${t.italic?'on':''}'><i>I</i></button><button id='tup' class='${t.up?'on':''}' aria-label='Capitals' style='font-size:11px;font-weight:600'>AA</button></span><input type='range' data-k='size' min='0.3' max='5' step='0.05' value='${+t.size.toFixed(2)}' aria-label='Size'><b>${+t.size.toFixed(2)}</b><button class='sm' id='trs' aria-label='Reset position'>${IC_RESET}</button><button class='sm' id='trm' aria-label='Delete text'>${IC_TRASH}</button></div>`+
         `<div class='swgrid' style='margin-top:8px'>`+TSW.map(v=>`<button class='sw ${v==='auto'?'auto':''} ${(t.color||'auto').toLowerCase()===v.toLowerCase()?'on':''}' data-tc='${v}' ${v==='auto'?"aria-label='Auto'":`style='background:${v}'`}></button>`).join('')+
-        `<label class='sw cus'>${IC_PLUS}<input type='color' value='${t.color||'#111111'}'></label></div>`;
+        `<label class='sw cus'>${IC_PLUS}<input type='color' value='${t.color||'#111111'}'></label></div>`+
+        `<div class='sl trop'><span aria-hidden='true'>${SVGI("<circle cx='12' cy='12' r='8'/><path d='M12 4a8 8 0 010 16z' fill='currentColor' stroke='none' opacity='.4'/>")}</span><input type='range' id='top' min='10' max='100' step='1' value='${Math.round((t.op!=null?t.op:1)*100)}' aria-label='Opacity'><b>${Math.round((t.op!=null?t.op:1)*100)}%</b></div>`;
       sh.querySelectorAll('[data-f]').forEach(b=>b.style.fontFamily=FONTS[b.dataset.f][1]);
       const ti=$('#ti');
       ti.oninput=()=>{t.s=ti.value.trim()?ti.value:'';render()};
@@ -982,6 +987,7 @@ function _buildSheet(sh,c){
       dots.forEach(b=>b.onclick=()=>{
         pushUndo();t.color=b.dataset.tc==='auto'?null:b.dataset.tc;S.ls.color=t.color;
         dots.forEach(x=>x.classList.toggle('on',x===b));render()});
+      const op=$('#top');op.onpointerdown=pushUndo;op.oninput=()=>{t.op=+op.value/100;op.nextElementSibling.textContent=op.value+'%';render()};
       const pi=sh.querySelector('input[type=color]');
       pi.onclick=pushUndo;
       pi.oninput=()=>{t.color=pi.value;S.ls.color=t.color;dots.forEach(x=>x.classList.remove('on'));render()};
