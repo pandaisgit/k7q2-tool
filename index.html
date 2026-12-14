@@ -98,9 +98,9 @@ img.panda{width:min(56vw,230px);height:auto;display:block;pointer-events:none;-w
 .fltr button.on canvas{box-shadow:0 0 0 2px var(--rgap),0 0 0 3.5px rgba(95,127,91,.5)}
 .fltr button.on{color:var(--accent)}
 .fltr button{width:56px}
-.dials{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:3px 2px 4px}
+.dials{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 1px}
 .dials button{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--muted);position:relative;width:60px}
-.dials i{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;background:var(--gchip);color:var(--text);box-shadow:inset 0 0 0 .5px var(--line)}
+.dials i{width:36px;height:36px;border-radius:18px;display:grid;place-items:center;background:var(--gchip);color:var(--text);box-shadow:inset 0 0 0 .5px var(--line)}
 .dials i svg{width:19px;height:19px}
 .dials button.on i{box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--accent)}
 .dials button.on{color:var(--accent)}
@@ -171,6 +171,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .mvpad button{width:26px;height:26px;border-radius:13px;display:grid;place-items:center;background:var(--gchip);color:var(--accent);box-shadow:inset 0 0 0 .5px var(--line)}
 .mvpad button svg{width:15px;height:15px}
 .mvpad button:active{transform:scale(.9)}
+.mvpad button:disabled{color:var(--muted);opacity:.35}
 .flips button{width:32px;height:32px;border-radius:16px;background:var(--chip);display:grid;place-items:center}
 .flips svg{width:18px;height:18px}
 .lays{flex:1;min-width:0;display:flex;gap:8px;overflow-x:auto;padding:2px;scrollbar-width:none}
@@ -863,15 +864,14 @@ function buildSheet(){
   sizePanel(sh);
   if(same){sh.scrollTop=keepT;[...sh.querySelectorAll('.chips,.lays')].forEach((e,i)=>{if(keepL[i]!=null)e.scrollLeft=keepL[i]})}
 }
-const BIG_TOOLS=['photos','adjust','color','text'];
+const MENU_H=136; // every menu has the Layout menu's height; taller content scrolls
 let panelH=0;
 function sizePanel(sh){
   const tr=$('#tray'),photos=S.tool==='photos',el=photos?tr:sh,other=photos?sh:tr;
   other.style.height='';
   if(!S.tool||el.style.display==='none'&&!photos){panelH=0;return}
   if(!photos&&sh.firstChild&&!sh.querySelector(':scope>.shin')){const w=document.createElement('div');w.className='shin';while(sh.firstChild)w.append(sh.firstChild);sh.append(w)}
-  const big=BIG_TOOLS.includes(S.tool),H=big?Math.round(Math.min(300,Math.max(236,innerHeight*.34))):128;
-  sh.classList.toggle('big',big&&!photos);
+  const H=MENU_H;sh.classList.remove('big');
   if(panelH!==H){el.style.height=(panelH||H)+'px';void el.offsetHeight}
   el.style.height=H+'px';panelH=H;
 }
@@ -884,8 +884,7 @@ function _buildSheet(sh,c){
   if(S.tool==='layout'){
     const n=c.ids.length;
     if(n<2){sh.innerHTML='';sh.style.display='none';return}
-    sh.innerHTML=`<div class='lrow'><div class='flips'><button id='fv' aria-label='Flip top and bottom'>${IC_FV}</button><button id='fh' aria-label='Flip left and right'>${IC_FH}</button></div><div class='lays' id='lays'></div></div>`;
-    $('#fv').onclick=()=>flip('v');$('#fh').onclick=()=>flip('h');
+    sh.innerHTML=`<div class='lrow'><div class='lays' id='lays'></div></div>`;
     const box=$('#lays');
     validLayouts(c.ratio,n).forEach(i=>{
       const b=document.createElement('button');b.className='lay'+((!c.free&&effLayout(c)===i)?' on':'');
@@ -900,7 +899,7 @@ function _buildSheet(sh,c){
     // small arrow pad: only the moves the layout allows for the selected photo
     const G=geom(c,cv.width,cv.height),pad=document.createElement('div');pad.className='mvpad';
     pad.innerHTML=[['','u',''],['l','','r'],['','d','']].map(r=>r.map(d=>{const nb=d?neighbour(G,S.sel,d):null;
-      return d&&nb!=null?`<button data-mv='${d}' aria-label='Move ${({u:'up',d:'down',l:'left',r:'right'})[d]}'>${SVGI({u:"<path d='M12 18V6M7 11l5-5 5 5'/>",d:"<path d='M12 6v12M7 13l5 5 5-5'/>",l:"<path d='M18 12H6M11 7l-5 5 5 5'/>",r:"<path d='M6 12h12M13 7l5 5-5 5'/>"}[d])}</button>`:`<span></span>`}).join('')).join('');
+      return d?`<button data-mv='${d}' ${nb==null?'disabled':''} aria-label='Move ${({u:'up',d:'down',l:'left',r:'right'})[d]}'>${SVGI({u:"<path d='M12 18V6M7 11l5-5 5 5'/>",d:"<path d='M12 6v12M7 13l5 5 5-5'/>",l:"<path d='M18 12H6M11 7l-5 5 5 5'/>",r:"<path d='M6 12h12M13 7l5 5-5 5'/>"}[d])}</button>`:`<span></span>`}).join('')).join('');
     sh.querySelector('.lrow').append(pad);
     pad.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{
       const j=neighbour(geom(c,cv.width,cv.height),S.sel,b.dataset.mv);if(j==null)return;pushUndo();const a=S.sel;
@@ -938,13 +937,16 @@ function _buildSheet(sh,c){
     sh.innerHTML=h2;
     sh.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.adjTab=b.dataset.tab;buildSheet()});
     sh.querySelectorAll('[data-flt]').forEach(b=>{
-      const n=b.dataset.flt,q=b.querySelector('canvas'),qx=q.getContext('2d');
-      if(ph&&ph.prev){const p=ph.prev,m=Math.min(p.width,p.height);qx.drawImage(p,(p.width-m)/2,(p.height-m)/2,m,m,0,0,96,96);if(n!=='Original')applyFx(qx,96,96,{f:n,str:1},null)}
+      const name=b.dataset.flt,q=b.querySelector('canvas'),qx=q.getContext('2d');
+      if(ph&&ph.prev){const p=ph.prev,m=Math.min(p.width,p.height);qx.drawImage(p,(p.width-m)/2,(p.height-m)/2,m,m,0,0,96,96);if(name!=='Original')applyFx(qx,96,96,{f:name,str:1},null)}
       b.onclick=()=>{
-        pushUndo();const was=fx.f&&fx.f!=='Original'?(fx.str==null?1:fx.str):0;fx.f=n;
-        sh.querySelectorAll('[data-flt]').forEach(x=>x.classList.toggle('on',x===b));
+        pushUndo();const was=fx.f&&fx.f!=='Original'?(fx.str==null?1:fx.str):0;
+        let n=name,el=b;
+        if(n!=='Original'&&fx.f===n){n='Original';el=sh.querySelector('[data-flt="Original"]')} // tap again = back to Original
+        fx.f=n;
+        sh.querySelectorAll('[data-flt]').forEach(x=>x.classList.toggle('on',x===el));
         const fv=$('#fxv'),lab=fv.nextElementSibling;
-        if(n==='Original'){fx.str=1;fv.value=0;lab.textContent=0;fv.disabled=true;paint(fv);render();return}
+        if(n==='Original'){cancelAnimationFrame(S.fxAnim);fx.str=1;fv.value=0;lab.textContent=0;fv.disabled=true;paint(fv);render();return}
         fv.disabled=false;cancelAnimationFrame(S.fxAnim);const t0=performance.now(),from=n===S.fxLastF?was:0;S.fxLastF=n;
         const step=now=>{const k=Math.min(1,(now-t0)/380),e=1-Math.pow(1-k,3),v=from+(1-from)*e;fx.str=v;fv.value=Math.round(v*100);lab.textContent=fv.value;paint(fv);render();if(k<1)S.fxAnim=requestAnimationFrame(step)};
         S.fxAnim=requestAnimationFrame(step)};
