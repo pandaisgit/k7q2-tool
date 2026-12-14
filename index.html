@@ -31,7 +31,8 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .ib{width:36px;height:36px;border-radius:18px;display:grid;place-items:center;background:var(--chip)}
 #stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 6px) 8px 6px;background:var(--stage)}
 #cv{flex:none;touch-action:none;box-shadow:0 1px 3px rgba(0,0,0,.08),0 10px 30px rgba(0,0,0,.12)}
-.crow{display:flex;align-items:center;gap:5px;padding:6px 6px 6px;background:var(--bg)}
+.crow{display:flex;align-items:center;gap:4px;padding:6px 12px;background:var(--bg)}
+@media(max-width:380px){.crow{padding-left:10px;padding-right:10px}.crow .sm{width:28px;height:28px}}
 .sm{flex:none;width:30px;height:30px;border-radius:15px;display:grid;place-items:center;background:var(--btn);border:.5px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.05),inset 0 1px 0 var(--spec);transition:transform .15s cubic-bezier(.3,1.4,.5,1)}
 .sm:active,.chip:active{transform:scale(.92)}
 .sm svg{width:16px;height:16px}
@@ -63,7 +64,7 @@ img.panda{width:min(56vw,230px);height:auto;display:block;pointer-events:none;-w
 #dock.photos #tray{display:grid;animation:glassin .26s cubic-bezier(.2,.9,.3,1.15)}
 #sheet{display:none;position:relative;z-index:20;max-height:min(50vh,330px);margin-bottom:2px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:10px 12px 12px;border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.1) 45%),var(--panel2);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);border:.5px solid var(--gedge);box-shadow:0 12px 32px rgba(0,0,0,.16),inset 0 1px 0 var(--spec),inset 0 -1px 0 rgba(255,255,255,.1);transform-origin:50% 100%}
 #sheet{-webkit-mask-image:linear-gradient(#000 calc(100% - 8px),transparent);mask-image:linear-gradient(#000 calc(100% - 8px),transparent);padding-bottom:12px}
-@media(max-width:360px){.crow{gap:3px;padding-left:4px;padding-right:4px}.crow .sm{width:26px;height:26px}.crow .sm svg{width:14px;height:14px}#cb{min-width:40px}}
+@media(max-width:360px){.crow{gap:3px;padding-left:8px;padding-right:8px}.crow .sm{width:26px;height:26px}.crow .sm svg{width:14px;height:14px}#cb{min-width:40px}}
 #sheet.in{animation:glassin .26s cubic-bezier(.2,.9,.3,1.15)}
 @keyframes glassin{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
 #sheet .chip,#sheet .seg,#sheet .tg button,#sheet .flips button,#sheet .ti,#sheet .sm{background:var(--gchip)}
