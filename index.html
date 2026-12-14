@@ -194,6 +194,50 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 #busy{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;z-index:110;color:#fff;font-size:17px}
 #busy.on{display:grid}
 .center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px}
+#s-video{padding-top:env(safe-area-inset-top);background:var(--bg)}
+#ytwrap{padding:6px 10px 0}
+#ytbox{position:relative;width:100%;aspect-ratio:16/9;min-height:200px;border-radius:14px;overflow:hidden;background:#111}
+#ytp,#ytbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#ytempty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#d8d8dc;font-size:14px;background:#151515}
+#ytempty svg{width:28px;height:28px}
+#ythint{display:none;position:absolute;left:50%;bottom:8px;transform:translateX(-50%);padding:4px 10px;border-radius:12px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;white-space:nowrap;pointer-events:none}
+#ytbox.hint #ythint{display:block}
+.vsong{display:flex;align-items:center;gap:8px;padding:8px 12px 4px}
+.vsbtn{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:17px;background:var(--chip);font-size:14px}
+.vsbtn svg{width:16px;height:16px;flex:none;color:var(--muted)}
+.vsbtn span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.vfrom{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+.vfrom .sm{width:28px;height:28px;font-size:16px}
+#vft{min-width:44px;font-weight:600;font-size:14px;color:var(--text);font-variant-numeric:tabular-nums}
+#vstage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px}
+#vcv{box-shadow:0 1px 3px rgba(0,0,0,.08),0 10px 30px rgba(0,0,0,.12)}
+.vtl{position:relative;margin:0 12px;touch-action:none}
+.vruler{position:relative;font-size:10px;color:var(--muted);height:14px}
+.vruler span{position:absolute;top:0;white-space:nowrap}
+.vstrip{display:flex;gap:2px;height:48px}
+.vstrip>i{position:relative;border-radius:6px;background-size:cover;background-position:center;min-width:8px;font-style:normal}
+.vstrip>i em{position:absolute;left:4px;bottom:2px;font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);font-style:normal}
+.vstrip>i.sel{box-shadow:0 0 0 2px var(--accent)}
+.vstrip>i.sel b{position:absolute;right:-7px;top:9px;bottom:9px;width:10px;border-radius:5px;background:#fff;box-shadow:0 0 0 1.5px var(--accent),0 2px 6px rgba(0,0,0,.2);z-index:2}
+#vhead{position:absolute;top:12px;bottom:-2px;width:2px;border-radius:1px;background:var(--text);pointer-events:none;left:0}
+.vsel{height:20px;margin:4px 12px 0;font-size:12px;color:var(--accent);font-weight:600}
+.vctl{display:flex;align-items:center;gap:8px;padding:6px 12px 10px}
+#vplay{width:46px;height:46px;border-radius:23px;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
+#vplay svg{width:20px;height:20px;stroke:none}
+.vctl .primary{flex:none;width:auto;padding:0 18px;height:40px;border-radius:20px;font-size:15px}
+#ytsheet{background:var(--bg)}
+.yts-head{display:flex;align-items:center;gap:10px;padding:10px 14px}
+.yts-in{flex:1;display:flex;align-items:center;gap:8px;height:38px;border-radius:12px;background:var(--chip);padding:0 10px}
+.yts-in svg{width:16px;height:16px;color:var(--muted);flex:none}
+.yts-in input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:16px;color:var(--text);outline:0;-webkit-user-select:text;user-select:text}
+#ytres{flex:1;overflow:auto;padding:0 8px}
+.ytr{display:flex;align-items:center;gap:10px;width:100%;padding:8px 6px;border-radius:12px;text-align:left}
+.ytr:active{background:var(--chip)}
+.ytr img{width:96px;height:54px;border-radius:8px;object-fit:cover;flex:none;background:var(--chip)}
+.ytr b{display:block;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ytr span{font-size:12px;color:var(--muted)}
+.yts-msg{padding:24px 16px;text-align:center;color:var(--muted);font-size:14px}
+.yts-foot{padding:8px 14px 12px;text-align:center;color:var(--muted);font-size:11px}
 #grid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(2,1fr);gap:14px;padding:calc(env(safe-area-inset-top) + 12px) 14px 12px;align-content:start}
 .cell{position:relative}
 .cell canvas{width:100%;height:auto;display:block;border-radius:4px;box-shadow:0 1px 8px rgba(0,0,0,.2)}
@@ -297,15 +341,34 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
   </div>
 </section>
 
+<section class='screen' id='s-video'>
+  <div id='ytwrap'><div id='ytbox'><div id='ytp'></div><button id='ytempty'><svg viewBox='0 0 24 24'><circle cx='11' cy='11' r='6.5'/><path d='M16 16l4.5 4.5'/></svg><span>Search YouTube for a song</span></button><div id='ythint'>Tap ▶ on the video once to start the song</div></div></div>
+  <div class='vsong'><button id='vsearch' class='vsbtn'><svg viewBox='0 0 24 24'><circle cx='11' cy='11' r='6.5'/><path d='M16 16l4.5 4.5'/></svg><span id='vtitle'>Choose a song</span></button>
+    <div class='vfrom'><span>from</span><button class='sm' id='vfm' aria-label='Start one second earlier'>−</button><button id='vft' aria-label='Start time'>0:00</button><button class='sm' id='vfp' aria-label='Start one second later'>+</button></div></div>
+  <div id='vstage'><canvas id='vcv'></canvas></div>
+  <div class='vtl'><div class='vruler' id='vruler'></div><div class='vstrip' id='vstrip'></div><div id='vhead'></div></div>
+  <div class='vsel' id='vsel'></div>
+  <div class='vctl'><button class='sm' id='vback' aria-label='Back'><svg viewBox='0 0 24 24'><path d='M15 5l-7 7 7 7'/></svg></button>
+    <button class='sm' id='vrestart' aria-label='Restart'><svg viewBox='0 0 24 24'><path d='M4 12a8 8 0 108-8 8.6 8.6 0 00-6 2.5L4 8.5'/><path d='M4 4v4.5h4.5'/></svg></button>
+    <button id='vplay' aria-label='Play'><svg viewBox='0 0 24 24'><path d='M8 5.5v13l11-6.5z' fill='currentColor'/></svg></button>
+    <button class='chip' id='veven'>Even</button><span class='sp'></span><button class='primary' id='vsave'>Save video</button></div>
+</section>
+
 <section class='screen' id='s-review'>
   <div id='grid'></div>
   <div class='foot'>
     <div class='frow'><button class='sm' id='back' aria-label='Back'><svg viewBox='0 0 24 24'><path d='M15 5l-7 7 7 7'/></svg></button>
-    <div class='t'><b>Review</b><small id='rsub'></small></div><button class='chip' id='mkvid'>Test video</button></div>
+    <div class='t'><b>Review</b><small id='rsub'></small></div><button class='chip' id='mkvid'>Make video</button></div>
     <button class='primary' id='save' style='width:100%;margin-top:8px'>Save all</button>
   </div>
 </section>
 
+</div>
+
+<div id='ytsheet' class='ov'>
+  <div class='yts-head'><div class='yts-in'><svg viewBox='0 0 24 24'><circle cx='11' cy='11' r='6.5'/><path d='M16 16l4.5 4.5'/></svg><input id='ytq' type='search' placeholder='Song or artist' enterkeyhint='search' autocomplete='off'></div><button class='lnk' id='ytcancel'>Cancel</button></div>
+  <div id='ytres'></div>
+  <div class='yts-foot'>Results from YouTube</div>
 </div>
 
 <div id='lib' class='ov'>
@@ -1400,7 +1463,7 @@ function scheduleSave(){clearTimeout(saveT);saveT=setTimeout(saveState,900)}
 async function saveState(){
   try{
     if(!S.photos.length){await dbClear();return}
-    await dbSet('state',{v:1,photos:S.photos.map(p=>({w:p.w,h:p.h,thumb:p.thumb})),gone:S.photos.map((p,i)=>p.gone?i:-1).filter(i=>i>=0),collages:S.collages,g:S.g,all:S.all,cur:S.cur,ls:S.ls});
+    await dbSet('state',{v:1,photos:S.photos.map(p=>({w:p.w,h:p.h,thumb:p.thumb})),gone:S.photos.map((p,i)=>p.gone?i:-1).filter(i=>i>=0),collages:S.collages,g:S.g,all:S.all,cur:S.cur,ls:S.ls,vid:S.vid||null});
   }catch(e){}
 }
 function persistPhoto(i,p){dbSet('f'+i,p.file).catch(()=>{});if(p.pv)dbSet('p'+i,p.pv).catch(()=>{})}
@@ -1422,7 +1485,7 @@ async function restore(){
       else S.photos.push({file:f,w:m.w,h:m.h,prev:cvs,thumb:m.thumb,gone:st.gone.includes(i)});
       pk.textContent=(i+1)+' / '+n;
     }
-    Object.assign(S.g,st.g||{});Object.assign(S.all,st.all||{});if(st.ls&&st.ls.v===2)Object.assign(S.ls,st.ls);
+    if(st.vid)S.vid=st.vid;Object.assign(S.g,st.g||{});Object.assign(S.all,st.all||{});if(st.ls&&st.ls.v===2)Object.assign(S.ls,st.ls);
     S.collages=(st.collages&&st.collages.length?st.collages:[newCollage()]).map(c=>Object.assign(newCollage(),c));
     S.cur=Math.min(st.cur||0,S.collages.length-1);S.sel=0;
     buildTray();go('build');photosIfEmpty();refresh();
@@ -1477,7 +1540,7 @@ function delC(ci){
   const i=S.collages.indexOf(cc);S.cur=i>=0?i:Math.min(ci,S.collages.length-1);showReview();
 }
 function showReview(){
-  go('review');S.files=null;vidFile=null;$('#mkvid').textContent='Test video';
+  go('review');S.files=null;
   const g=$('#grid');g.innerHTML='';
   const ne=neIdx();
   ne.forEach((ci,k)=>{
@@ -1539,37 +1602,126 @@ async function deliver(){
   }
 }
 $('#save').onclick=()=>{S.files?deliver():prepare()};
-/* ---- test video: a silent 1080x1920 slideshow of all collages (2.5 s each, soft fade), recorded in real time ---- */
-let vidFile=null;
-async function makeTestVideo(){
-  const b=$('#mkvid');
-  if(vidFile){const f=vidFile;try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
+
+/* ================= video maker: YouTube song + timed collages, saved as a silent video ================= */
+const YT_KEY=''; // YouTube Data API v3 key (restricted to pandaisgit.github.io); empty = search disabled, links still work
+const V={frames:[],big:null,t:0,playing:false,t0:0,tStart:0,sel:-1,raf:0,yt:null,ytReady:false,ytPlayedOnce:false,list:[]};
+function vState(){if(!S.vid)S.vid={id:'',title:'',start:0,d:[]};return S.vid}
+function vDurs(){const v=vState(),n=V.list.length;if(v.d.length!==n)v.d=Array.from({length:n},(_,i)=>v.d[i]||2.5);return v.d}
+const vTotal=()=>vDurs().reduce((a,b)=>a+b,0);
+const fmtT=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function vRender(c,W,H){const f=document.createElement('canvas');f.width=W;f.height=H;const fx=f.getContext('2d'),[a,b]=rWH(c.ratio),k=Math.min(W/a,H/b),w=Math.round(a*k),h=Math.round(b*k);
+  fx.fillStyle=eff(c,'color');fx.fillRect(0,0,W,H);const t=document.createElement('canvas');t.width=w;t.height=h;draw(t,c,prevSrcs(),null);fx.drawImage(t,(W-w)/2,(H-h)/2);t.width=t.height=0;return f}
+function openVideo(){
+  V.list=neIdx().map(i=>S.collages[i]);if(!V.list.length){toast('No collages yet');return}
+  go('video');vDurs();V.frames=V.list.map(c=>vRender(c,360,640));V.t=0;V.sel=-1;vPause();
+  const v=vState();$('#vtitle').textContent=v.title||'Choose a song';$('#vft').textContent=fmtT(v.start);
+  if(v.id)ytLoad(v.id);else{$('#ytempty').style.display='flex'}
+  vLayout();vStrip();vDraw();
+}
+function vLayout(){const st=$('#vstage'),cv=$('#vcv'),w=st.clientWidth-12,h=st.clientHeight-12;let ch=h,cw=ch*9/16;if(cw>w){cw=w;ch=cw*16/9}
+  const d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(cw*d);cv.height=Math.round(ch*d);cv.style.width=cw+'px';cv.style.height=ch+'px'}
+function vFrameAt(t){const d=vDurs();let acc=0;for(let i=0;i<d.length;i++){if(t<acc+d[i]||i===d.length-1)return[i,t-acc,d[i]];acc+=d[i]}return[0,0,1]}
+function vDraw(){
+  const cv=$('#vcv'),x=cv.getContext('2d');if(!V.frames.length)return;const [i,local,dur]=vFrameAt(V.t),fade=Math.min(.35,dur/3);
+  x.globalAlpha=1;x.drawImage(V.frames[i],0,0,cv.width,cv.height);
+  if(local>dur-fade&&i<V.frames.length-1){x.globalAlpha=(local-(dur-fade))/fade;x.drawImage(V.frames[i+1],0,0,cv.width,cv.height);x.globalAlpha=1}
+  const tl=$('#vstrip');$('#vhead').style.left=(Math.min(1,V.t/vTotal())*tl.clientWidth)+'px';
+}
+function vStrip(){
+  const d=vDurs(),tot=vTotal(),el=$('#vstrip');
+  el.innerHTML=V.list.map((c,i)=>`<i class='${i===V.sel?'sel':''}' data-i='${i}' style='flex:${d[i]};background-image:url(${V.frames[i].toDataURL('image/jpeg',.6)})'><em>${d[i].toFixed(1)}s</em>${i===V.sel?'<b></b>':''}</i>`).join('');
+  const marks=[];const step=tot>40?10:tot>16?5:2;for(let s2=0;s2<=tot+.01;s2+=step)marks.push(`<span style='left:${s2/tot*100}%;transform:translateX(${s2===0?0:-50}%)'>${Math.round(s2)}s</span>`);$('#vruler').innerHTML=marks.join('');
+  $('#vsel').textContent=V.sel>=0?`Collage ${V.sel+1} · ${d[V.sel].toFixed(1)} s · drag the handle`:`Total ${tot.toFixed(1)} s · tap a collage to change its time`;
+  el.querySelectorAll('i').forEach(b=>b.onclick=e=>{if(e.target.tagName==='B')return;const i=+b.dataset.i;V.sel=V.sel===i?-1:i;
+    let acc=0;for(let k=0;k<i;k++)acc+=d[k];if(!V.playing){V.t=acc;vSeek()}vStrip();vDraw()});
+  const h=el.querySelector('b');if(h){h.onpointerdown=e=>{e.preventDefault();e.stopPropagation();pushUndo();const i=V.sel,x0=e.clientX,d0=d[i],pps=el.clientWidth/tot;h.setPointerCapture(e.pointerId);
+    h.onpointermove=ev=>{d[i]=Math.max(.5,Math.min(20,Math.round((d0+(ev.clientX-x0)/pps)*10)/10));const ii=el.children[i];ii.style.flex=d[i];ii.querySelector('em').textContent=d[i].toFixed(1)+'s';$('#vsel').textContent=`Collage ${i+1} · ${d[i].toFixed(1)} s · drag the handle`;vDraw()};
+    h.onpointerup=h.onpointercancel=()=>{h.onpointermove=null;vStrip();scheduleSave()}}}
+}
+// ---- clock: follows the YouTube player while it plays, otherwise its own timer ----
+function vTick(){V.raf=requestAnimationFrame(vTick);if(!V.playing)return;const v=vState();let t;
+  if(V.yt&&V.ytReady&&v.id&&V.yt.getPlayerState&&V.yt.getPlayerState()===1)t=V.yt.getCurrentTime()-v.start;else t=V.tStart+(performance.now()-V.t0)/1000;
+  V.t=Math.max(0,t);if(V.t>=vTotal()){V.t=vTotal();vPause();if(V.yt&&V.ytReady)try{V.yt.pauseVideo()}catch(e){}}vDraw()}
+function vPlay(){if(V.t>=vTotal()-.05)V.t=0;V.playing=true;V.tStart=V.t;V.t0=performance.now();$('#vplay').innerHTML="<svg viewBox='0 0 24 24'><path d='M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' fill='currentColor'/></svg>";
+  const v=vState();if(V.yt&&V.ytReady&&v.id){try{V.yt.seekTo(v.start+V.t,true);V.yt.playVideo()}catch(e){}}
+  cancelAnimationFrame(V.raf);V.raf=requestAnimationFrame(vTick)}
+function vPause(){V.playing=false;cancelAnimationFrame(V.raf);const b=$('#vplay');if(b)b.innerHTML="<svg viewBox='0 0 24 24'><path d='M8 5.5v13l11-6.5z' fill='currentColor'/></svg>"}
+function vSeek(){const v=vState();if(V.yt&&V.ytReady&&v.id)try{V.yt.seekTo(v.start+V.t,true)}catch(e){}}
+$('#vplay').onclick=()=>{if(V.playing){vPause();if(V.yt&&V.ytReady)try{V.yt.pauseVideo()}catch(e){}}else vPlay()};
+$('#vrestart').onclick=()=>{V.t=0;vSeek();vPlay()};
+$('#veven').onclick=()=>{const tot=vTotal(),n=V.list.length;pushUndo();vState().d=Array(n).fill(Math.round(tot/n*10)/10);vStrip();vDraw();scheduleSave()};
+$('#vback').onclick=()=>{vPause();if(V.yt&&V.ytReady)try{V.yt.pauseVideo()}catch(e){}showReview()};
+const vStart=dv=>{const v=vState();v.start=Math.max(0,Math.round(v.start+dv));$('#vft').textContent=fmtT(v.start);V.t=0;vSeek();vDraw();scheduleSave()};
+$('#vfm').onclick=()=>vStart(-1);$('#vfp').onclick=()=>vStart(1);
+$('#vft').onclick=()=>{const v=vState(),a=prompt('Start the song at (m:ss)',fmtT(v.start));if(a==null)return;const m=a.trim().match(/^(\d+)(?::(\d{1,2}))?$/);if(!m){toast('Use m:ss, e.g. 0:42');return}
+  v.start=m[2]!=null?+m[1]*60+ +m[2]:+m[1];$('#vft').textContent=fmtT(v.start);V.t=0;vSeek();vDraw();scheduleSave()};
+addEventListener('resize',()=>{if($('#s-video').classList.contains('on')){vLayout();vDraw()}});
+// ---- YouTube player (IFrame API) ----
+let ytApi=null;
+function ytApiLoad(){if(ytApi)return ytApi;ytApi=new Promise(res=>{window.onYouTubeIframeAPIReady=()=>res();const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>{ytApi=null;toast('YouTube could not load. Check the internet connection.')};document.head.append(sc)});return ytApi}
+async function ytLoad(id){
+  const v=vState();$('#ytempty').style.display='none';await ytApiLoad();
+  if(V.yt&&V.ytReady){V.yt.cueVideoById({videoId:id,startSeconds:v.start});return}
+  V.ytReady=false;V.yt=new YT.Player('ytp',{videoId:id,playerVars:{playsinline:1,rel:0,start:v.start,modestbranding:1},
+    events:{onReady:()=>{V.ytReady=true;if(!V.ytPlayedOnce)$('#ytbox').classList.add('hint')},
+      onStateChange:e=>{if(e.data===1){V.ytPlayedOnce=true;$('#ytbox').classList.remove('hint');if(!V.playing){V.t=Math.max(0,V.yt.getCurrentTime()-vState().start);V.playing=true;V.tStart=V.t;V.t0=performance.now();cancelAnimationFrame(V.raf);V.raf=requestAnimationFrame(vTick);$('#vplay').innerHTML="<svg viewBox='0 0 24 24'><path d='M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' fill='currentColor'/></svg>"}}
+        else if(e.data===2&&V.playing)vPause()},
+      onError:()=>toast('This video can’t be played here. Try another upload of the song.')}});
+}
+// ---- song search ----
+const ytIdOf=q=>{const m=String(q).match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);return m?m[1]:null};
+const ytCache={};
+async function ytSearch(q){
+  const box=$('#ytres');q=q.trim();if(!q){box.innerHTML='';return}
+  const id=ytIdOf(q);if(id){ytPick(id,'YouTube video');return}
+  if(!YT_KEY){box.innerHTML="<div class='yts-msg'>Song search needs the YouTube key, which isn’t set up yet. For now you can paste a YouTube link here.</div>";return}
+  box.innerHTML="<div class='yts-msg'>Searching…</div>";
+  try{
+    let items=ytCache[q.toLowerCase()];
+    if(!items){const r=await fetch('https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=15&q='+encodeURIComponent(q)+'&key='+YT_KEY);
+      const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason==='quotaExceeded'?'Today’s search limit is used up. Try again tomorrow.':(j.error&&j.error.message)||'Search failed');
+      items=(j.items||[]).map(it=>({id:it.id.videoId,t:it.snippet.title,c:it.snippet.channelTitle,img:(it.snippet.thumbnails.medium||it.snippet.thumbnails.default).url}));ytCache[q.toLowerCase()]=items}
+    if(!items.length){box.innerHTML="<div class='yts-msg'>No results</div>";return}
+    const dec=document.createElement('textarea');const un=h=>{dec.innerHTML=h;return dec.value};
+    box.innerHTML='';items.forEach(it=>{const b=document.createElement('button');b.className='ytr';const im=document.createElement('img');im.src=it.img;im.alt='';const d=document.createElement('div');
+      const tb=document.createElement('b');tb.textContent=un(it.t);const cs=document.createElement('span');cs.textContent=un(it.c);d.append(tb,cs);b.append(im,d);b.onclick=()=>ytPick(it.id,un(it.t));box.append(b)});
+  }catch(e){box.innerHTML='';const m=document.createElement('div');m.className='yts-msg';m.textContent=e.message;box.append(m)}
+}
+function ytPick(id,title){const v=vState();v.id=id;v.title=title;v.start=0;$('#vtitle').textContent=title;$('#vft').textContent='0:00';$('#ytsheet').classList.remove('on');$('#ytq').blur();V.t=0;ytLoad(id);scheduleSave()}
+const ytOpen=()=>{$('#ytsheet').classList.add('on');const q=$('#ytq');q.value='';$('#ytres').innerHTML='';q.focus()};
+$('#vsearch').onclick=ytOpen;$('#ytempty').onclick=ytOpen;
+$('#ytcancel').onclick=()=>{$('#ytsheet').classList.remove('on');$('#ytq').blur()};
+$('#ytq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ytSearch(e.target.value)}});
+$('#ytq').addEventListener('paste',()=>setTimeout(()=>{const v=$('#ytq').value;if(ytIdOf(v))ytSearch(v)},0));
+// ---- save: silent 1080x1920 recording with the chosen times ----
+let vidOut=null;
+async function vSave(){
+  const b=$('#vsave');
+  if(vidOut){const f=vidOut;try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
     const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();return}
-  const list=neIdx().map(i=>S.collages[i]);if(!list.length){toast('No collages yet');return}
+  vPause();if(V.yt&&V.ytReady)try{V.yt.pauseVideo()}catch(e){}
   const q=document.createElement('canvas');q.width=1080;q.height=1920;const x=q.getContext('2d');
   if(!q.captureStream||!window.MediaRecorder){toast('Video recording is not supported here');return}
-  // pre-render each collage centred on its background colour
-  const frames=list.map(c=>{const [a,bb]=rWH(c.ratio),k=Math.min(1080/a,1920/bb),w=Math.round(a*k),h=Math.round(bb*k);
-    const f=document.createElement('canvas');f.width=1080;f.height=1920;const fx=f.getContext('2d');fx.fillStyle=eff(c,'color');fx.fillRect(0,0,1080,1920);
-    const t=document.createElement('canvas');t.width=w;t.height=h;draw(t,c,prevSrcs(),null);fx.drawImage(t,(1080-w)/2,(1920-h)/2);t.width=t.height=0;return f});
-  const per=2.5,fade=.4,total=list.length*per;
+  const busy=$('#busy');busy.textContent='Preparing…';busy.classList.add('on');await new Promise(r=>setTimeout(r,30));
+  const frames=V.list.map(c=>vRender(c,1080,1920)),d=vDurs().slice(),total=d.reduce((a,c)=>a+c,0);
   const types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'],mime=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
-  let rec;try{rec=new MediaRecorder(q.captureStream(30),mime?{mimeType:mime,videoBitsPerSecond:8e6}:undefined)}catch(e){toast('Could not start recording: '+e.message);return}
-  const chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-  const busy=$('#busy');busy.classList.add('on');
-  const done=new Promise(r=>rec.onstop=r);
+  let rec;try{rec=new MediaRecorder(q.captureStream(30),mime?{mimeType:mime,videoBitsPerSecond:8e6}:undefined)}catch(e){busy.classList.remove('on');toast('Could not start recording: '+e.message);return}
+  const chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};const done=new Promise(r=>rec.onstop=r);
   x.drawImage(frames[0],0,0);rec.start(250);const t0=performance.now();
+  const at=t=>{let acc=0;for(let i=0;i<d.length;i++){if(t<acc+d[i]||i===d.length-1)return[i,t-acc,d[i]];acc+=d[i]}return[0,0,1]};
   await new Promise(res=>{const tick=()=>{const t=(performance.now()-t0)/1000;if(t>=total){res();return}
-    const i=Math.min(list.length-1,Math.floor(t/per)),local=t-i*per;x.globalAlpha=1;x.drawImage(frames[i],0,0);
-    if(local>per-fade&&i<list.length-1){x.globalAlpha=(local-(per-fade))/fade;x.drawImage(frames[i+1],0,0);x.globalAlpha=1}
+    const [i,l,du]=at(t),fade=Math.min(.35,du/3);x.globalAlpha=1;x.drawImage(frames[i],0,0);
+    if(l>du-fade&&i<frames.length-1){x.globalAlpha=(l-(du-fade))/fade;x.drawImage(frames[i+1],0,0);x.globalAlpha=1}
     busy.textContent='Recording '+Math.ceil(t)+' / '+Math.ceil(total)+' s';requestAnimationFrame(tick)};requestAnimationFrame(tick)});
   rec.stop();await done;busy.classList.remove('on');frames.forEach(f=>f.width=f.height=0);
-  const type=(rec.mimeType||mime||'video/mp4').split(';')[0],ext=type.includes('webm')?'webm':'mp4';
-  const blob=new Blob(chunks,{type});
+  const type=(rec.mimeType||mime||'video/mp4').split(';')[0],blob=new Blob(chunks,{type});
   if(!blob.size){toast('Recording came out empty on this device');return}
-  vidFile=new File([blob],'collage-video.'+ext,{type});b.textContent='Save video';toast('Video ready ('+(blob.size/1e6).toFixed(1)+' MB) — tap Save video');
+  vidOut=new File([blob],'collage-video.'+(type.includes('webm')?'webm':'mp4'),{type});b.textContent='Tap to save';toast('Video ready — tap to save');
 }
-$('#mkvid').onclick=makeTestVideo;
+$('#vsave').onclick=vSave;
+
+$('#mkvid').onclick=()=>{vidOut=null;$('#vsave').textContent='Save video';openVideo()};
 $('#back').onclick=()=>{go('build');refresh()};
 $('#rev').onclick=showReview;
 $('#eye').onclick=()=>setClean(true);
