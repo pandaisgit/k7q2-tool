@@ -348,6 +348,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
   <div id='vstage'><canvas id='vcv'></canvas></div>
   <div class='vtl'><div class='vruler' id='vruler'></div><div class='vstrip' id='vstrip'></div><div id='vhead'></div></div>
   <div class='vsel' id='vsel'></div>
+  <div class='chips' id='vtr' style='margin:4px 12px 0'></div>
   <div class='vctl'><button class='sm' id='vback' aria-label='Back'><svg viewBox='0 0 24 24'><path d='M15 5l-7 7 7 7'/></svg></button>
     <button class='sm' id='vrestart' aria-label='Restart'><svg viewBox='0 0 24 24'><path d='M4 12a8 8 0 108-8 8.6 8.6 0 00-6 2.5L4 8.5'/><path d='M4 4v4.5h4.5'/></svg></button>
     <button id='vplay' aria-label='Play'><svg viewBox='0 0 24 24'><path d='M8 5.5v13l11-6.5z' fill='currentColor'/></svg></button>
@@ -1617,17 +1618,33 @@ function openVideo(){
   go('video');vDurs();V.frames=V.list.map(c=>vRender(c,360,640));V.t=0;V.sel=-1;vPause();
   const v=vState();$('#vtitle').textContent=v.title||'Choose a song';$('#vft').textContent=fmtT(v.start);
   if(v.id)ytLoad(v.id);else{$('#ytempty').style.display='flex'}
-  vLayout();vStrip();vDraw();
+  vLayout();vStrip();vTrans();vDraw();
 }
 function vLayout(){const st=$('#vstage'),cv=$('#vcv'),w=st.clientWidth-12,h=st.clientHeight-12;let ch=h,cw=ch*9/16;if(cw>w){cw=w;ch=cw*16/9}
   const d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(cw*d);cv.height=Math.round(ch*d);cv.style.width=cw+'px';cv.style.height=ch+'px'}
+const TRANS=[['fade','Fade'],['cut','Cut'],['slide','Slide'],['zoom','Zoom'],['flash','Flash']];
+function vComp(x,W,H,frames,d,t,tr){
+  let acc=0,i=0;for(;i<d.length-1;i++){if(t<acc+d[i])break;acc+=d[i]}
+  const local=t-acc,dur=d[i],win=tr==='cut'?0:Math.min(tr==='slide'||tr==='zoom'?.45:.35,dur/3),A=frames[i],B=frames[i+1];
+  const p=win&&B&&local>dur-win?(local-(dur-win))/win:0,e=p*p*(3-2*p);
+  x.save();x.globalAlpha=1;
+  if(!p){x.drawImage(A,0,0,W,H)}
+  else if(tr==='fade'){x.drawImage(A,0,0,W,H);x.globalAlpha=e;x.drawImage(B,0,0,W,H)}
+  else if(tr==='slide'){x.drawImage(A,-e*W,0,W,H);x.drawImage(B,(1-e)*W,0,W,H)}
+  else if(tr==='zoom'){const sa=1+.14*e,sb=1.14-.14*e;x.drawImage(A,W*(1-sa)/2,H*(1-sa)/2,W*sa,H*sa);x.globalAlpha=e;x.drawImage(B,W*(1-sb)/2,H*(1-sb)/2,W*sb,H*sb)}
+  else if(tr==='flash'){x.drawImage(p<.5?A:B,0,0,W,H);x.globalAlpha=1-Math.abs(2*p-1);x.fillStyle='#fff';x.fillRect(0,0,W,H)}
+  x.restore();
+}
 function vFrameAt(t){const d=vDurs();let acc=0;for(let i=0;i<d.length;i++){if(t<acc+d[i]||i===d.length-1)return[i,t-acc,d[i]];acc+=d[i]}return[0,0,1]}
 function vDraw(){
-  const cv=$('#vcv'),x=cv.getContext('2d');if(!V.frames.length)return;const [i,local,dur]=vFrameAt(V.t),fade=Math.min(.35,dur/3);
-  x.globalAlpha=1;x.drawImage(V.frames[i],0,0,cv.width,cv.height);
-  if(local>dur-fade&&i<V.frames.length-1){x.globalAlpha=(local-(dur-fade))/fade;x.drawImage(V.frames[i+1],0,0,cv.width,cv.height);x.globalAlpha=1}
+  const cv=$('#vcv'),x=cv.getContext('2d');if(!V.frames.length)return;
+  vComp(x,cv.width,cv.height,V.frames,vDurs(),Math.min(V.t,vTotal()-1e-3),vState().tr||'fade');
   const tl=$('#vstrip');$('#vhead').style.left=(Math.min(1,V.t/vTotal())*tl.clientWidth)+'px';
 }
+function vTrans(){const cur=vState().tr||'fade',el=$('#vtr');
+  el.innerHTML=TRANS.map(([k,l])=>`<button class='chip sm2 ${k===cur?'on':''}' data-tr='${k}'>${l}</button>`).join('');
+  el.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{vState().tr=b.dataset.tr;vidOut=null;$('#vsave').textContent='Save video';vTrans();
+    if(!V.playing){const d=vDurs();let acc=0;const i=Math.max(0,Math.min(d.length-2,V.sel>=0?V.sel:0));for(let k=0;k<=i;k++)acc+=d[k];V.t=Math.max(0,acc-.6);vPlay()}scheduleSave()})}
 function vStrip(){
   const d=vDurs(),tot=vTotal(),el=$('#vstrip');
   el.innerHTML=V.list.map((c,i)=>`<i class='${i===V.sel?'sel':''}' data-i='${i}' style='flex:${d[i]};background-image:url(${V.frames[i].toDataURL('image/jpeg',.6)})'><em>${d[i].toFixed(1)}s</em>${i===V.sel?'<b></b>':''}</i>`).join('');
@@ -1704,15 +1721,13 @@ async function vSave(){
   const q=document.createElement('canvas');q.width=1080;q.height=1920;const x=q.getContext('2d');
   if(!q.captureStream||!window.MediaRecorder){toast('Video recording is not supported here');return}
   const busy=$('#busy');busy.textContent='Preparing…';busy.classList.add('on');await new Promise(r=>setTimeout(r,30));
-  const frames=V.list.map(c=>vRender(c,1080,1920)),d=vDurs().slice(),total=d.reduce((a,c)=>a+c,0);
+  const frames=V.list.map(c=>vRender(c,1080,1920)),d=vDurs().slice(),total=d.reduce((a,c)=>a+c,0),tr=vState().tr||'fade';
   const types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'],mime=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
   let rec;try{rec=new MediaRecorder(q.captureStream(30),mime?{mimeType:mime,videoBitsPerSecond:8e6}:undefined)}catch(e){busy.classList.remove('on');toast('Could not start recording: '+e.message);return}
   const chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};const done=new Promise(r=>rec.onstop=r);
   x.drawImage(frames[0],0,0);rec.start(250);const t0=performance.now();
-  const at=t=>{let acc=0;for(let i=0;i<d.length;i++){if(t<acc+d[i]||i===d.length-1)return[i,t-acc,d[i]];acc+=d[i]}return[0,0,1]};
   await new Promise(res=>{const tick=()=>{const t=(performance.now()-t0)/1000;if(t>=total){res();return}
-    const [i,l,du]=at(t),fade=Math.min(.35,du/3);x.globalAlpha=1;x.drawImage(frames[i],0,0);
-    if(l>du-fade&&i<frames.length-1){x.globalAlpha=(l-(du-fade))/fade;x.drawImage(frames[i+1],0,0);x.globalAlpha=1}
+    vComp(x,1080,1920,frames,d,t,tr);
     busy.textContent='Recording '+Math.ceil(t)+' / '+Math.ceil(total)+' s';requestAnimationFrame(tick)};requestAnimationFrame(tick)});
   rec.stop();await done;busy.classList.remove('on');frames.forEach(f=>f.width=f.height=0);
   const type=(rec.mimeType||mime||'video/mp4').split(';')[0],blob=new Blob(chunks,{type});
