@@ -13,8 +13,11 @@
 <link rel='manifest' href='manifest.webmanifest'>
 <link rel='icon' type='image/png' sizes='192x192' href='icon-192.png'>
 <style>
-:root{--bg:#f5f5f7;--panel:rgba(255,255,255,.82);--glass:rgba(248,248,250,.4);--gedge:rgba(255,255,255,.6);--gchip:rgba(255,255,255,.55);--glass2:rgba(246,246,248,.74);--panel2:rgba(255,255,255,.6);--rgap:#fff;--text:#111;--muted:#8a8a8e;--line:rgba(0,0,0,.08);--accent:#5f7f5b;--chip:#e8e8ed;--stage:#f5f5f7;--bar:rgba(255,255,255,.72);--btn:rgba(255,255,255,.78);--spec:rgba(255,255,255,.7)}
-[data-theme=dark]{--accent:#8fae89;--bg:#1e1c1a;--panel:#2a2725;--glass:rgba(42,39,37,.92);--gedge:rgba(255,255,255,.08);--gchip:rgba(255,255,255,.07);--glass2:rgba(42,39,37,.96);--panel2:#2a2725;--rgap:#2a2725;--text:#f2efe9;--muted:#a39e96;--line:rgba(255,255,255,.08);--chip:#33302c;--stage:#1e1c1a;--bar:#2a2725;--btn:#33302c;--spec:rgba(255,255,255,.06)}
+:root{--bg:#faf7f1;--panel:#fffdf9;--glass:rgba(255,253,249,.7);--gedge:rgba(60,45,30,.1);--gchip:rgba(60,45,30,.055);--glass2:rgba(255,253,249,.96);--panel2:#fffdf9;--rgap:#fffdf9;--text:#1f1b16;--muted:#8b8176;--line:rgba(60,45,30,.1);--accent:#5f7f5b;--chip:#f0ebe2;--stage:#faf7f1;--bar:#fffdf9;--btn:#fffdf9;--spec:rgba(255,255,255,.9)}
+[data-theme=dark]{--accent:#8fae89;--bg:#141312;--panel:#201e1c;--glass:rgba(32,30,28,.94);--gedge:rgba(255,255,255,.08);--gchip:rgba(255,255,255,.07);--glass2:rgba(32,30,28,.97);--panel2:#201e1c;--rgap:#201e1c;--text:#f2efe9;--muted:#8f8a83;--line:rgba(255,255,255,.08);--chip:#2a2826;--stage:#141312;--bar:#201e1c;--btn:#2a2826;--spec:rgba(255,255,255,.05)}
+/* paper look in light mode: flat cream panels with fine hairline edges */
+:root:not([data-theme=dark]) #sheet,:root:not([data-theme=dark]) #tray{background:var(--panel2)!important;box-shadow:0 0 0 1px var(--line),0 6px 18px rgba(60,45,30,.06)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root:not([data-theme=dark]) .tools{box-shadow:0 0 0 1px var(--line),0 4px 14px rgba(60,45,30,.06)}
 [data-theme=dark] #sheet,[data-theme=dark] #tray,[data-theme=dark] .pcard,[data-theme=dark] #askcard.bare,[data-theme=dark] #askcard.like{background:var(--panel2)!important}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:15px/1.3 -apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
@@ -46,6 +49,9 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .sm:active,.chip:active{transform:scale(.92)}
 .sm svg{width:16px;height:16px}
 .sp{flex:1}
+.fr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+.fl{-webkit-mask-image:linear-gradient(90deg,transparent,#000 26px);mask-image:linear-gradient(90deg,transparent,#000 26px)}
+.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
 #cb{flex:none;display:flex;flex-direction:column;align-items:center;min-width:46px;line-height:1.15}
 #cnt{font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
 #left{color:var(--muted);font-size:11px;white-space:nowrap}
@@ -81,6 +87,18 @@ img.panda{width:min(56vw,230px);height:auto;display:block;pointer-events:none;-w
 #sheet>.shin>*{margin-top:0!important;margin-bottom:0!important}
 #sheet.big .dials i{width:46px;height:46px;border-radius:23px}
 #sheet.big .fltr canvas{width:56px;height:56px}
+.rtiles{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.rtiles::-webkit-scrollbar{display:none}
+.rtl{flex:1 0 52px;height:66px;border-radius:14px;background:var(--gchip);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--text)}
+.rtl .shp{display:grid;place-items:center;border:1.6px solid currentColor;border-radius:4px}
+.rtl .shp svg{stroke-width:1.5;opacity:.85}
+.rtl small{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap}
+.rtl.on{background:rgba(95,127,91,.14);color:var(--accent);box-shadow:inset 0 0 0 1px rgba(95,127,91,.4)}.rtl.on small{color:var(--accent)}
+.rwheel{display:flex;align-items:center;gap:8px;margin-top:10px}
+.rwl{flex:none;color:var(--muted);display:grid}.rwl svg{width:18px;height:18px}
+#rwh{flex:1;-webkit-appearance:none;appearance:none;height:22px;background:repeating-linear-gradient(90deg,var(--muted) 0 1px,transparent 1px 9px) center/100% 10px no-repeat;opacity:.95}
+#rwh::-webkit-slider-runnable-track{height:22px;background:transparent}
+#rwh::-webkit-slider-thumb{-webkit-appearance:none;width:4px;height:22px;border-radius:2px;background:var(--accent);margin-top:0}
 #sheet .rt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 2px 8px;border-radius:14px;flex:1 1 0;min-width:0;font-size:13px}
 #sheet .rt i{display:block;border:1.5px solid currentColor;border-radius:3px;opacity:.75}
 #sheet.in{animation:glassin .26s cubic-bezier(.2,.9,.3,1.15)}
@@ -92,6 +110,15 @@ img.panda{width:min(56vw,230px);height:auto;display:block;pointer-events:none;-w
 .allb.on{background:rgba(95,127,91,.16);color:var(--accent);box-shadow:inset 0 0 0 1px rgba(95,127,91,.4)}
 .allb.on svg rect{fill:currentColor;fill-opacity:.25}
 .mrow{display:flex;align-items:center;gap:8px;position:relative}
+.gparts{flex-wrap:nowrap;gap:6px}
+.ib2{flex:none;width:34px;height:34px;border-radius:17px;display:grid;place-items:center;background:var(--gchip);color:var(--text)}
+.ib2 svg,.txi svg{width:19px;height:19px}
+.ib2.on,.txi.on{background:rgba(95,127,91,.14);color:var(--accent);box-shadow:inset 0 0 0 1px rgba(95,127,91,.4)}
+.txi{flex:none;width:40px;height:40px;border-radius:20px;display:grid;place-items:center;background:var(--gchip);color:var(--text)}
+#txa:disabled{opacity:.35}#txa:disabled+b{opacity:.35}
+.gpi{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--gchip);color:var(--text)}
+.gpi svg{fill:none}
+.gpi.on{background:rgba(95,127,91,.14);box-shadow:inset 0 0 0 1px rgba(95,127,91,.4)}
 .snapmsg{position:absolute;top:50%;transform:translateY(-50%) scale(.9);opacity:0;padding:4px 10px;border-radius:12px;font-size:12.5px;white-space:nowrap;background:rgba(95,127,91,.14);color:var(--accent);box-shadow:inset 0 0 0 1px rgba(95,127,91,.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:opacity .2s,transform .25s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
 .snapmsg.in{opacity:1;transform:translateY(-50%) scale(1)}
 [data-theme=dark] .snapmsg{background:rgba(42,39,37,.9)}
@@ -101,8 +128,9 @@ img.panda{width:min(56vw,230px);height:auto;display:block;pointer-events:none;-w
 .fltr button.on canvas{box-shadow:0 0 0 2px var(--rgap),0 0 0 3.5px rgba(95,127,91,.5)}
 .fltr button.on{color:var(--accent)}
 .fltr button{width:56px}
-.dials{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 1px}
-.dials button{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--muted);position:relative;width:60px}
+.dials{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:2px 0 1px}
+.tabi{flex:none;width:50px;height:32px;border-radius:16px;display:grid;place-items:center;background:var(--gchip);color:var(--text)}.tabi svg{width:19px;height:19px}.tabi.on{background:rgba(95,127,91,.14);color:var(--accent);box-shadow:inset 0 0 0 1px rgba(95,127,91,.4)}
+.dials button{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--muted);position:relative;width:50px}
 .dials i{width:36px;height:36px;border-radius:18px;display:grid;place-items:center;background:var(--gchip);color:var(--text);box-shadow:inset 0 0 0 .5px var(--line)}
 .dials i svg{width:19px;height:19px}
 .dials button.on i{box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--accent)}
@@ -170,9 +198,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .tg button.on{background:var(--accent);color:#fff}
 .lrow{display:flex;align-items:center;gap:8px}
 .flips{flex:none;display:flex;flex-direction:column;gap:6px}
-.mvpad{flex:none;display:grid;grid-template-columns:repeat(3,26px);grid-template-rows:repeat(3,26px);gap:2px;margin-left:4px}
-.mvpad button{width:26px;height:26px;border-radius:13px;display:grid;place-items:center;background:var(--gchip);color:var(--accent);box-shadow:inset 0 0 0 .5px var(--line)}
-.mvpad button svg{width:15px;height:15px}
+.mvpad{flex:none;display:grid;grid-template-columns:repeat(3,30px);grid-template-rows:repeat(3,30px);gap:1px;margin-left:2px}
+.mvpad button{width:30px;height:30px;border-radius:15px;display:grid;place-items:center;background:var(--gchip);color:var(--text)}
+.mvpad button svg{width:18px;height:18px;stroke-width:2.2}
 .mvpad button:active{transform:scale(.9)}
 .mvpad button:disabled{color:var(--muted);opacity:.35}
 .flips button{width:32px;height:32px;border-radius:16px;background:var(--chip);display:grid;place-items:center}
@@ -249,6 +277,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .cbar button{width:28px;height:28px;border-radius:14px;background:rgba(0,0,0,.55);color:#fff;font-size:17px;line-height:1;display:grid;place-items:center;padding-bottom:2px}
 .foot{padding:8px 14px 12px;border-top:1px solid var(--line)}
 .frow{display:flex;align-items:center;gap:10px}
+.rbtns{display:flex;gap:8px;margin-top:8px}
+.rbtns button{flex:1 1 0;min-width:0;height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;gap:7px;font-weight:600;font-size:15px;white-space:nowrap}
+.rbtns svg{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rbtns .second{background:var(--chip);color:var(--text)}
 .frow .t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
 .frow b{font-size:15px}
 .frow small{color:var(--muted);font-size:12px}
@@ -362,8 +394,8 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
   <div id='grid'></div>
   <div class='foot'>
     <div class='frow'><button class='sm' id='back' aria-label='Back'><svg viewBox='0 0 24 24'><path d='M15 5l-7 7 7 7'/></svg></button>
-    <div class='t'><b>Review</b><small id='rsub'></small></div><button class='chip' id='mkvid'>Make video</button></div>
-    <button class='primary' id='save' style='width:100%;margin-top:8px'>Save all</button>
+    <div class='t'><b>Review</b><small id='rsub'></small></div></div>
+    <div class='rbtns'><button class='primary' id='save'><svg viewBox='0 0 24 24'><path d='M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14'/></svg><span>Save all</span></button><button class='second' id='mkvid'><svg viewBox='0 0 24 24'><rect x='3.5' y='6' width='12' height='12' rx='2.5'/><path d='M15.5 10.5l5-3v9l-5-3'/></svg><span>Make video</span></button></div>
   </div>
 </section>
 
@@ -756,7 +788,7 @@ function redo(){const s=S.redo.pop();if(!s)return;S.undo.push(snap());applySnap(
 let tt;
 function toast(m,ms){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),ms||1600)}
 function go(n){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+n));document.documentElement.classList.toggle('start',n==='import');syncThemeColor()}
-function syncThemeColor(){const st=document.documentElement.classList.contains('start');document.querySelector('meta[name=theme-color]').content=st?'#ffffff':document.documentElement.dataset.theme==='dark'?'#1e1c1a':'#f5f5f7'}
+function syncThemeColor(){const st=document.documentElement.classList.contains('start');document.querySelector('meta[name=theme-color]').content=st?'#ffffff':document.documentElement.dataset.theme==='dark'?'#141312':'#faf7f1'}
 
 function updHeader(){
   $('#cnt').textContent=(S.cur+1)+' / '+S.collages.length;
@@ -885,17 +917,21 @@ function slider(lbl,k,min,max,step,v,extra){
 }
 function paint(i){i.style.setProperty('--p',((i.value-i.min)/(i.max-i.min)*100)+'%')}
 function thumbCv(c,n,i){
-  const [a,b]=rWH(c.ratio),hh=80,ww=clamp(Math.round(hh*a/b),30,110),d=2;
+  const [a,b]=rWH(c.ratio),hh=86,ww=clamp(Math.round(hh*a/b),30,110),d=2;
   const q=document.createElement('canvas');q.width=ww*d;q.height=hh*d;q.style.width=ww+'px';q.style.height=hh+'px';
   const x=q.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,q.width,q.height);
-  x.fillStyle='rgba(120,120,128,.55)';
+  x.fillStyle='rgba(120,120,128,.35)';
   if(i==null){
     const r=[[.08,.1,.55,.45],[.35,.4,.55,.45],[.12,.58,.3,.3]];
     r.forEach(([fx,fy,fw,fh])=>x.fillRect(fx*q.width,fy*q.height,fw*q.width,fh*q.height));
     return q;
   }
   const dc={ids:new Array(n).fill(0),slots:[],layout:i,raw:true,ratio:c.ratio,border:Math.min(eff(c,'border'),6),gap:Math.max(eff(c,'gap'),2.5),color:'#fff',texts:{},w:{},free:null,fh:c.fh,fv:c.fv};
-  geom(dc,q.width,q.height).slots.forEach(r=>x.fillRect(r.x,r.y,r.w,r.h));
+  geom(dc,q.width,q.height).slots.forEach((r,j)=>{const p=S.photos[c.ids[j]],im=p&&p.prev;
+    if(!im){x.fillRect(r.x,r.y,r.w,r.h);return}
+    const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;if(!iw||!ih){x.fillRect(r.x,r.y,r.w,r.h);return}
+    const k=Math.max(r.w/iw,r.h/ih),sw=r.w/k,sh=r.h/k;
+    try{x.drawImage(im,(iw-sw)/2,(ih-sh)/2,sw,sh,r.x,r.y,r.w,r.h)}catch(e){x.fillRect(r.x,r.y,r.w,r.h)}});
   return q;
 }
 // nearest photo in a direction: first ones that share an edge band, otherwise by centre direction
@@ -906,6 +942,22 @@ function neighbour(G,i,dir){
     const band=(dir==='u'||dir==='d')?ovX>2:ovY>2,side=dir==='u'?dy<-2:dir==='d'?dy>2:dir==='l'?dx<-2:dx>2,cone=(dir==='u'||dir==='d')?Math.abs(dy)>=Math.abs(dx)*.5:Math.abs(dx)>=Math.abs(dy)*.5;
     if(!side||!(band||cone))return;const d=(band?0:1e9)+dx*dx+dy*dy;if(d<bd){bd=d;best=j}});
   return best;
+}
+// a tiny drawing of the current collage with the part a control changes drawn in the accent colour
+function partIcon(c,G,k){
+  const W=cv.width,H=cv.height,sc=22/Math.max(W,H),w=W*sc,h=H*sc,ox=(24-w)/2,oy=(24-h)/2,T=v=>v*sc;
+  const hi="stroke='var(--accent)' stroke-width='2.2' stroke-linecap='round' fill='none'",lo="fill='currentColor' fill-opacity='.16'";
+  let g=`<rect x='0' y='0' width='${w}' height='${h}' rx='1.5' fill='none' stroke='currentColor' stroke-opacity='.45' stroke-width='1'/>`;
+  G.slots.forEach(r=>{if(r)g+=`<rect x='${T(r.x)}' y='${T(r.y)}' width='${T(r.w)}' height='${T(r.h)}' rx='.6' ${lo}/>`});
+  const dv=d=>d.o==='v'?`<path d='M${T(d.x)} ${T(d.y)+1}V${T(d.y+d.len)-1}' ${hi}/>`:`<path d='M${T(d.x)+1} ${T(d.y)}H${T(d.x+d.len)-1}' ${hi}/>`;
+  if(k==='all')G.divs.forEach(d=>g+=dv(d));
+  else if(k==='border')g+=`<rect x='0' y='0' width='${w}' height='${h}' rx='1.5' ${hi}/>`;
+  else if(k==='bt')g+=`<path d='M1.5 0H${w-1.5}' ${hi}/>`;
+  else if(k==='bb')g+=`<path d='M1.5 ${h}H${w-1.5}' ${hi}/>`;
+  else if(k==='bs')g+=`<path d='M0 1.5V${h-1.5}M${w} 1.5V${h-1.5}' ${hi}/>`;
+  else if(k==='radius')g+=`<path d='M0 4V1.5Q0 0 1.5 0H4M${w-4} 0H${w-1.5}Q${w} 0 ${w} 1.5V4M${w} ${h-4}V${h-1.5}Q${w} ${h} ${w-1.5} ${h}H${w-4}M4 ${h}H1.5Q0 ${h} 0 ${h-1.5}V${h-4}' ${hi}/>`;
+  else{const d=G.divs.find(q=>q.key===k);if(d)g+=dv(d)}
+  return `<svg viewBox='0 0 24 24' style='width:24px;height:24px'><g transform='translate(${ox} ${oy})'>${g}</g></svg>`;
 }
 function enterFree(){
   const c=cur(),W=cv.width,H=cv.height,G=geom(c,W,H),ct=G.content;
@@ -929,8 +981,12 @@ function buildSheet(){
   sh.dataset.ek=String(S.editKey);
   _buildSheet(sh,c);
   sizePanel(sh);
+  const RS='.chips,.lays,.rtiles,.dials,.fltr';
   if(same){sh.scrollTop=keepT;[...sh.querySelectorAll('.chips,.lays')].forEach((e,i)=>{if(keepL[i]!=null)e.scrollLeft=keepL[i]})}
+  sh.querySelectorAll(RS).forEach(e=>{edgeFade(e);e.addEventListener('scroll',()=>edgeFade(e),{passive:true})});
 }
+// sideways rows fade at an edge that has more to scroll to
+function edgeFade(e){const m=e.scrollWidth-e.clientWidth;e.classList.toggle('fr',m>2&&e.scrollLeft<m-2);e.classList.toggle('fl',m>2&&e.scrollLeft>2)}
 const MENU_H=136; // every menu has the Layout menu's height; taller content scrolls
 let panelH=0;
 function sizePanel(sh){
@@ -938,7 +994,7 @@ function sizePanel(sh){
   other.style.height='';
   if(!S.tool||el.style.display==='none'&&!photos){panelH=0;return}
   if(!photos&&sh.firstChild&&!sh.querySelector(':scope>.shin')){const w=document.createElement('div');w.className='shin';while(sh.firstChild)w.append(sh.firstChild);sh.append(w)}
-  const H=MENU_H;sh.classList.remove('big');
+  const H=photos?Math.round(clamp(innerHeight*.3,200,272)):MENU_H;sh.classList.remove('big');
   if(panelH!==H){el.style.height=(panelH||H)+'px';void el.offsetHeight}
   el.style.height=H+'px';panelH=H;
 }
@@ -966,23 +1022,40 @@ function _buildSheet(sh,c){
     // small arrow pad: only the moves the layout allows for the selected photo
     const G=geom(c,cv.width,cv.height),pad=document.createElement('div');pad.className='mvpad';
     pad.innerHTML=[['','u',''],['l','','r'],['','d','']].map(r=>r.map(d=>{const nb=d?neighbour(G,S.sel,d):null;
-      return d?`<button data-mv='${d}' ${nb==null?'disabled':''} aria-label='Move ${({u:'up',d:'down',l:'left',r:'right'})[d]}'>${SVGI({u:"<path d='M12 18V6M7 11l5-5 5 5'/>",d:"<path d='M12 6v12M7 13l5 5 5-5'/>",l:"<path d='M18 12H6M11 7l-5 5 5 5'/>",r:"<path d='M6 12h12M13 7l5 5-5 5'/>"}[d])}</button>`:`<span></span>`}).join('')).join('');
+      return d?`<button data-mv='${d}' ${nb==null?'disabled':''} aria-label='Move ${({u:'up',d:'down',l:'left',r:'right'})[d]}'>${SVGI({u:"<path d='M6.5 14.5L12 9l5.5 5.5'/>",d:"<path d='M6.5 9.5L12 15l5.5-5.5'/>",l:"<path d='M14.5 6.5L9 12l5.5 5.5'/>",r:"<path d='M9.5 6.5L15 12l-5.5 5.5'/>"}[d])}</button>`:`<span></span>`}).join('')).join('');
     sh.querySelector('.lrow').append(pad);
     pad.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{
       const j=neighbour(geom(c,cv.width,cv.height),S.sel,b.dataset.mv);if(j==null)return;pushUndo();const a=S.sel;
       [c.ids[a],c.ids[j]]=[c.ids[j],c.ids[a]];[c.slots[a],c.slots[j]]=[c.slots[j],c.slots[a]];S.sel=j;buildSheet();render()});
   }else if(S.tool==='ratio'){
-    const isP=PRESETS.includes(c.ratio);
-    h=`<div class='mrow'><div class='chips' style='margin:0;flex:1;min-width:0'>`+
-      PRESETS.map(r=>{const[a,b]=rWH(r),k=18/Math.max(a,b);return `<button class='chip rt ${c.ratio===r?'on':''}' data-r='${r}'><i style='width:${Math.round(a*k)}px;height:${Math.round(b*k)}px'></i>${r}</button>`}).join('')+
-      `<button class='chip rt ${(!isP||S.custom)?'on':''}' data-r='custom'><i style='width:14px;height:14px;border-style:dashed'></i>Custom</button></div>${swHtml('ratio')}</div>`;
-    if(S.custom||!isP){const [a,b]=rWH(c.ratio);
-      h+=`<div class='cust'><input id='ra' type='number' inputmode='decimal' min='1' value='${a}'> : <input id='rb' type='number' inputmode='decimal' min='1' value='${b}'></div>`}
+    const isP=PRESETS.includes(c.ratio),[ca,cb]=rWH(c.ratio);
+    // what each shape is for: a tiny use icon inside the shape
+    const USE={'1:1':"<rect x='8' y='8' width='8' height='8' rx='2'/><circle cx='12' cy='12' r='1.8'/>",
+      '4:5':"<circle cx='12' cy='10' r='2.2'/><path d='M8 16c.8-2 2.2-3 4-3s3.2 1 4 3'/>",
+      '9:16':"<rect x='9' y='6' width='6' height='12' rx='1.5'/><path d='M11.3 16h1.4'/>",
+      '3:2':"<rect x='7' y='9' width='10' height='7' rx='1.5'/><circle cx='12' cy='12.5' r='1.8'/><path d='M10 9l.8-1.3h2.4L14 9'/>",
+      '16:9':"<rect x='6.5' y='8' width='11' height='7' rx='1.2'/><path d='M10 17.5h4'/>"};
+    const tile=(r,on,lab,inner,dash)=>{const[a,b]=rWH(r),k=34/Math.max(a,b),w=Math.round(a*k),hh=Math.round(b*k);
+      return `<button class='rtl ${on?'on':''}' data-r='${dash?'custom':r}'><span class='shp' style='width:${w}px;height:${hh}px${dash?';border-style:dashed':''}'><svg viewBox='5 5 14 14' style='width:${Math.min(18,Math.min(w,hh)-4)}px;height:${Math.min(18,Math.min(w,hh)-4)}px'>${inner}</svg></span><small>${lab}</small></button>`};
+    const fmt=v=>(Math.round(v*100)/100).toString();
+    h=`<div class='mrow'><div class='rtiles'>`+PRESETS.map(r=>tile(r,c.ratio===r&&!S.custom,r,USE[r])).join('')+
+      tile(isP?'1:1':c.ratio,!isP||S.custom,isP?'Custom':fmt(ca)+':'+fmt(cb),"<path d='M9 12h6M12 9v6'/>",true)+`</div>${swHtml('ratio')}</div>`;
+    const lr=Math.log(ca/cb),wv=Math.round(clamp(lr/Math.log(2.5),-1,1)*100);
+    h+=`<div class='rwheel'><span class='rwl'>${SVGI("<rect x='8' y='4.5' width='8' height='15' rx='1.5'/>")}</span><input type='range' id='rwh' min='-100' max='100' step='1' value='${wv}' aria-label='Aspect ratio'><span class='rwl'>${SVGI("<rect x='4.5' y='8' width='15' height='8' rx='1.5'/>")}</span></div>`;
+    if(S.custom){h+=`<div class='cust'><input id='ra' type='number' inputmode='decimal' min='1' value='${ca}'> : <input id='rb' type='number' inputmode='decimal' min='1' value='${cb}'></div>`}
     sh.innerHTML=h;bindAll(sh);
     sh.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{
-      if(b.dataset.r==='custom'){S.custom=true;buildSheet();return}
+      if(b.dataset.r==='custom'){S.custom=!S.custom;buildSheet();return}
       pushUndo();S.custom=false;setRatio(b.dataset.r);buildSheet();render();
     });
+    const wh=$('#rwh');
+    if(wh){wh.onpointerdown=pushUndo;
+      wh.oninput=()=>{let v=+wh.value;if(Math.abs(v)<4)v=0;const r=Math.exp(v/100*Math.log(2.5));
+        // snap to a named shape when close
+        const near=PRESETS.find(p=>{const[a,b]=rWH(p);return Math.abs(Math.log(a/b)-Math.log(r))<.025});
+        setRatio(near||(r>=1?fmt(r)+':1':'1:'+fmt(1/r)));render();
+        sh.querySelectorAll('.rtl').forEach(t=>t.classList.toggle('on',t.dataset.r===(near||'custom')))};
+      wh.onchange=()=>buildSheet()}
     const ra=$('#ra'),rb=$('#rb');
     if(ra){const f=()=>{const a=+ra.value,b=+rb.value;if(a>0&&b>0&&a/b>0.2&&a/b<5){setRatio(a+':'+b);render()}};
       ra.oninput=rb.oninput=f;ra.onfocus=rb.onfocus=pushUndo}
@@ -991,7 +1064,7 @@ function _buildSheet(sh,c){
     if(!s){sh.innerHTML='';sh.style.display='none';return}
     const fx=s.fx||(s.fx={}),ph=S.photos[c.ids[S.sel]];
     const tab=S.adjTab,key=S.adjKey,ad=ADJ.find(q=>q[0]===key)||ADJ[1];
-    let h2=`<div class='mrow' style='margin-bottom:8px'><div class='chips' style='margin:0;flex:1;min-width:0'><button class='chip sm2 ${tab==='a'?'on':''}' data-tab='a'>Adjust</button><button class='chip sm2 ${tab==='f'?'on':''}' data-tab='f'>Filters</button></div>`+
+    let h2=`<div class='mrow' style='margin-bottom:8px'><div class='chips' style='margin:0;flex:1;min-width:0'><button class='tabi ${tab==='a'?'on':''}' data-tab='a' aria-label='Adjust'>${SVGI("<path d='M5 7h8M17 7h2M5 17h2M11 17h8'/><circle cx='15' cy='7' r='2'/><circle cx='9' cy='17' r='2'/>")}</button><button class='tabi ${tab==='f'?'on':''}' data-tab='f' aria-label='Filters'>${SVGI("<circle cx='9.5' cy='10' r='5'/><circle cx='14.5' cy='10' r='5'/><circle cx='12' cy='14.5' r='5'/>")}</button></div>`+
       `<button class='sm' id='fxr' aria-label='Reset photo'>${IC_RESET}</button><button class='allb' id='fxs' aria-label='Copy or match look'>${SVGI("<rect x='8' y='8' width='12' height='12' rx='2.5'/><path d='M4.5 15.5V6.5a2 2 0 012-2h9'/>")}</button></div>`;
     if(tab==='f'){
       h2+=`<div class='fltr'>`+Object.keys(FILTERS).map(n=>`<button class='${(fx.f||'Original')===n?'on':''}' data-flt='${n}'><canvas width='96' height='96'></canvas><span>${n}</span></button>`).join('')+`</div>`;
@@ -1045,7 +1118,7 @@ function _buildSheet(sh,c){
     const val=P==='all'?eff(c,'gap'):P==='border'?eff(c,'border'):P==='radius'?(eff(c,'radius')||0):P[0]==='b'&&P.length===2?bv(P[1]):(c.gp&&c.gp[P]!=null?c.gp[P]:eff(c,'gap'));
     const max=P==='border'?15:P[0]==='b'&&P.length===2?25:10;
     sh.innerHTML=`<div class='sl' style='margin:0 0 8px'><input type='range' id='gpsl' min='0' max='${max}' step='0.5' value='${val}' aria-label='${name}'><b>${val}</b>${swHtml('bg')}</div>`+
-      `<div class='chips' style='flex-wrap:wrap;margin-top:0;row-gap:7px'>`+parts.map(([k,l])=>`<button class='chip sm2 ${k===P?'on':''}' data-part='${k}'>${l}</button>`).join('')+`</div>`;
+      `<div class='chips gparts' style='margin-top:0'>`+parts.map(([k,l])=>`<button class='gpi ${k===P?'on':''}' data-part='${k}' aria-label='${l}'>${partIcon(c,G,k)}</button>`).join('')+`</div>`;
     bindAll(sh);
     const tag=P==='radius'?null:P;
     let ht;const hl=v=>{clearTimeout(ht);if(S.gapHl!==v){S.gapHl=v;render()}};
@@ -1064,21 +1137,31 @@ function _buildSheet(sh,c){
       i.nextElementSibling.textContent=i.value;render()};
   }else if(S.tool==='color'){
     const cc=eff(c,'color'),inPal=SWATCHES.some(s=>s.toLowerCase()===cc.toLowerCase());
-    const tx=eff(c,'tex')||{k:'',a:.45,m:'all'},tk=TEXTURES.includes(tx.k)?tx.k:'';
-    sh.innerHTML=`<div class='stick'><div class='mrow' style='margin-bottom:8px'><div class='chips' style='margin:0;flex:1;min-width:0'>`+['',...TEXTURES].map(k=>`<button class='chip sm2 ${tk===k?'on':''}' data-tx='${k}'>${k||'No texture'}</button>`).join('')+`</div>${swHtml('color')}</div>`+
-      (tk?`<div class='mrow' style='margin-bottom:8px'><div class='sl' style='margin:0;flex:1'><input type='range' id='txa' min='0' max='100' step='1' value='${Math.round(tx.a*100)}' aria-label='Texture strength'><b>${Math.round(tx.a*100)}</b></div><div class='chips' style='margin:0;flex:none'><button data-tm='all' class='chip sm2 ${tx.m!=='border'?'on':''}'>Everything</button><button data-tm='border' class='chip sm2 ${tx.m==='border'?'on':''}'>Border</button></div></div>`:'')+
-      `</div><div class='swgrid'>`+
-      SWATCHES.map(s=>`<button class='sw ${cc.toLowerCase()===s.toLowerCase()?'on':''}' data-c='${s}' style='background:${s}' aria-label='${s}'></button>`).join('')+
-      `<label class='sw cus ${inPal?'':'filled on'}' style='${inPal?'':'background:'+cc}'>${inPal?IC_PLUS:''}<input type='color' value='${cc}'></label></div>`;
+    const tx=eff(c,'tex')||{k:'',a:.45,m:'all'},tk=TEXTURES.includes(tx.k)?tx.k:'',tab=S.bgTab||'c';
+    const TXI={'':"<circle cx='12' cy='12' r='8'/><path d='M6.6 17.4L17.4 6.6'/>",
+      Grain:"<circle cx='12' cy='12' r='8'/>"+[[9,8],[13,7.5],[16,11],[11,11],[8,13.5],[14,14.5],[11,16.5]].map(([x,y])=>`<circle cx='${x}' cy='${y}' r='.75' fill='currentColor' stroke='none'/>`).join(''),
+      Riso:"<circle cx='12' cy='12' r='8'/>"+[[9,9],[14.5,9],[12,12.5],[9,15.5],[15,15]].map(([x,y])=>`<circle cx='${x}' cy='${y}' r='1.5' fill='currentColor' fill-opacity='.55' stroke='none'/>`).join(''),
+      Glow:"<circle cx='12' cy='12' r='8'/><path d='M8.5 9.5a4.5 4.5 0 014-2.4' /><circle cx='9.5' cy='9' r='2.2' fill='currentColor' fill-opacity='.18' stroke='none'/>"};
+    const tabs=`<div class='mrow'><button class='ib2 ${tab==='c'?'on':''}' data-bt='c' aria-label='Colours'>${SVGI("<path d='M12 3.5s6 6.4 6 10.5a6 6 0 01-12 0c0-4.1 6-10.5 6-10.5z'/>")}</button><button class='ib2 ${tab==='t'?'on':''}' data-bt='t' aria-label='Textures'>${SVGI(TXI.Grain)}</button><span class='sp'></span>${swHtml('color')}</div>`;
+    if(tab==='c'){
+      sh.innerHTML=tabs+`<div class='swgrid'>`+SWATCHES.map(s=>`<button class='sw ${cc.toLowerCase()===s.toLowerCase()?'on':''}' data-c='${s}' style='background:${s}' aria-label='${s}'></button>`).join('')+
+        `<label class='sw cus ${inPal?'':'filled on'}' style='${inPal?'':'background:'+cc}'>${inPal?IC_PLUS:''}<input type='color' value='${cc}'></label></div>`;
+    }else{
+      const sv=tk?Math.round(tx.a*100):0;
+      sh.innerHTML=tabs+`<div class='mrow'>`+['',...TEXTURES].map(k=>`<button class='txi ${tk===k?'on':''}' data-tx='${k}' aria-label='${k||'No texture'}'>${SVGI(TXI[k])}</button>`).join('')+`<span class='sp'></span>`+
+        `<button class='ib2 ${tx.m!=='border'?'on':''}' data-tm='all' aria-label='Texture on everything'>${SVGI("<rect x='3.5' y='3.5' width='17' height='17' rx='2'/><circle cx='8' cy='8' r='.8' fill='currentColor' stroke='none'/><circle cx='15' cy='7.5' r='.8' fill='currentColor' stroke='none'/><circle cx='11.5' cy='12' r='.8' fill='currentColor' stroke='none'/><circle cx='8' cy='16' r='.8' fill='currentColor' stroke='none'/><circle cx='16' cy='16' r='.8' fill='currentColor' stroke='none'/>")}</button>`+
+        `<button class='ib2 ${tx.m==='border'?'on':''}' data-tm='border' aria-label='Texture on the border only'>${SVGI("<rect x='3.5' y='3.5' width='17' height='17' rx='2' stroke-dasharray='2 2.2'/><rect x='7.5' y='7.5' width='9' height='9' rx='1'/>")}</button></div>`+
+        `<div class='sl' style='margin:0'><input type='range' id='txa' min='0' max='100' step='1' value='${sv}' ${tk?'':'disabled'} aria-label='Texture strength'><b>${sv}</b></div>`;
+    }
     bindAll(sh);
+    sh.querySelectorAll('[data-bt]').forEach(b=>b.onclick=()=>{S.bgTab=b.dataset.bt;buildSheet()});
     sh.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{pushUndo();setVal('color',b.dataset.c,'color');buildSheet();render()});
     const setTex=o=>setVal('tex',Object.assign({},tx,o),'color');
-    sh.querySelectorAll('[data-tx]').forEach(b=>b.onclick=()=>{pushUndo();setTex({k:b.dataset.tx});buildSheet();render()});
+    sh.querySelectorAll('[data-tx]').forEach(b=>b.onclick=()=>{pushUndo();const k=b.dataset.tx;setTex({k:k===tk?'':k});buildSheet();render()});
     sh.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{pushUndo();setTex({m:b.dataset.tm});buildSheet();render()});
     const ta=$('#txa');if(ta){ta.onpointerdown=pushUndo;ta.oninput=()=>{setTex({a:+ta.value/100});tx.a=+ta.value/100;ta.nextElementSibling.textContent=ta.value;render()}}
     const pi=sh.querySelector('input[type=color]');
-    pi.onclick=pushUndo;pi.oninput=()=>{setVal('color',pi.value,'color');render()};
-    pi.onchange=()=>buildSheet();
+    if(pi){pi.onclick=pushUndo;pi.oninput=()=>{setVal('color',pi.value,'color');render()};pi.onchange=()=>buildSheet()}
   }else if(S.tool==='text'){
     if(!S.editKey){
       sh.innerHTML=`<button class='chip' id='addt'>+ Add text</button>`;
@@ -1561,7 +1644,7 @@ function showReview(){
   });
   const left=leftCount();
   $('#rsub').textContent=ne.length+' collages · '+left+' photo'+(left===1?'':'s')+' unused';
-  $('#save').textContent='Save all ('+ne.length+')';
+  $('#save span').textContent='Save all ('+ne.length+')';
 }
 function exportSize(r){
   const [a,b]=rWH(r);let W,H;
@@ -1593,7 +1676,7 @@ async function prepare(){
     }
   }catch(err){busy.classList.remove('on');toast('Export failed: '+err.message);return}
   busy.classList.remove('on');S.files=files;
-  $('#save').textContent='Tap to save '+files.length+' images';
+  $('#save span').textContent='Tap to save '+files.length;
 }
 async function deliver(){
   const files=S.files;
