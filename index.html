@@ -1877,7 +1877,10 @@ function jsonp(url){return new Promise((res,rej)=>{const cb='_jp'+Date.now()+Mat
   const end=()=>{clearTimeout(to);delete window[cb];sc.remove()},to=setTimeout(()=>{end();rej(new Error('Apple Music didn’t answer. It may be blocked on this network.'))},10000);
   window[cb]=d=>{end();res(d)};sc.onerror=()=>{end();rej(new Error('Apple Music search could not load.'))};sc.src=url+'&callback='+cb;document.head.append(sc)})}
 async function apSearch(q){const box=$('#ytres');box.innerHTML="<div class='yts-msg'>Searching…</div>";
-  try{const j=await jsonp('https://itunes.apple.com/search?media=music&entity=song&limit=25&country=GB&term='+encodeURIComponent(q));
+  try{const u='https://itunes.apple.com/search?media=music&entity=song&limit=25&country=GB&term='+encodeURIComponent(q);
+    // plain request first; the old script-tag (JSONP) way only as a fallback
+    let j=null;try{const r=await fetch(u);if(r.ok)j=await r.json()}catch(e){}
+    if(!j)j=await jsonp(u);
     const items=(j.results||[]).filter(r=>r.previewUrl);if(!items.length){box.innerHTML="<div class='yts-msg'>No results</div>";return}
     box.innerHTML='';items.forEach(it=>{const b=document.createElement('button');b.className='ytr';const im=document.createElement('img');im.className='sq';im.src=it.artworkUrl100||'';im.alt='';
       const d=document.createElement('div'),tb=document.createElement('b'),cs=document.createElement('span');tb.textContent=it.trackName||'';cs.textContent=(it.artistName||'')+' · 30 s preview';d.append(tb,cs);b.append(im,d);
