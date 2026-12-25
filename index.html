@@ -248,13 +248,19 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 #ytempty svg{width:28px;height:28px}
 #ythint{display:none;position:absolute;left:50%;bottom:8px;transform:translateX(-50%);padding:4px 10px;border-radius:12px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;white-space:nowrap;pointer-events:none}
 #ytbox.hint #ythint{display:block}
-#ytbox:not(.yt)>#ytp{display:none}#spp,#aucard{display:none}
-#ytbox.sp,#ytbox.au{aspect-ratio:auto;min-height:0;height:80px;background:var(--chip)}
+#ytbox:not(.yt)>#ytp{display:none}
+.vsbtn.none span{color:var(--muted)}#spp,#aucard{display:none}
+#ytbox.sp,#ytbox.au,#ytbox.empty{aspect-ratio:auto;min-height:0;height:80px;background:var(--chip)}
+#ytwrap:has(#ytbox.empty){display:none}#ytbox.empty{height:52px}#ytbox.empty #ytempty{flex-direction:row;background:var(--chip);color:var(--muted);font-weight:600}#ytbox.empty #ytempty svg{width:20px;height:20px}
+#ytbox.empty>#ytp{display:none}
+#ytwrap.none,#ytwrap.emp{display:none}
 #ytbox.sp #spp{display:block;position:absolute;inset:0}#ytbox.sp #spp iframe{border-radius:14px}
 #ytbox.au #aucard{display:flex;position:absolute;inset:0;align-items:center;gap:12px;padding:10px}
 #aucard img,#aucard .ph{width:60px;height:60px;border-radius:10px;object-fit:cover;flex:none;background:var(--panel);display:grid;place-items:center;color:var(--muted)}
 #aucard .ph svg{width:26px;height:26px}
 #aucard div{flex:1;min-width:0}#aucard b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#aucard small{color:var(--muted);font-size:12px}
+.nosong{display:flex;align-items:center;gap:10px;width:100%;padding:12px 8px;border-radius:12px;font-weight:600;color:var(--text);border-bottom:1px solid var(--line);margin-bottom:4px}
+.nosong svg{width:20px;height:20px;color:var(--muted)}
 .msrc{display:flex;gap:4px;margin:0 14px 8px;background:var(--chip);border-radius:12px;padding:3px}
 .msrc button{flex:1;height:32px;border-radius:9px;font-size:13px;font-weight:600;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:5px}
 .msrc button svg{width:15px;height:15px}
@@ -288,7 +294,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .vctl{display:flex;align-items:center;gap:8px;padding:6px 12px 10px}
 #vplay{width:46px;height:46px;border-radius:23px;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
 #vplay svg{width:20px;height:20px;stroke:none}
-.vctl .primary{flex:none;width:auto;padding:0 18px;height:40px;border-radius:20px;font-size:15px}
+.vctl .primary{flex:none;width:auto;padding:0 16px;height:40px;border-radius:20px;font-size:15px;white-space:nowrap}
+@media (max-width:360px){.vctl{gap:6px;padding-left:10px;padding-right:10px}.vctl .primary{padding:0 12px}}
 #ytsheet{background:var(--bg)}
 .yts-head{display:flex;align-items:center;gap:10px;padding:10px 14px}
 .yts-in{flex:1;display:flex;align-items:center;gap:8px;height:38px;border-radius:12px;background:var(--chip);padding:0 10px}
@@ -1758,9 +1765,9 @@ function openVideo(){
   go('video');vDurs();V.frames=V.list.map(c=>vRender(c,360,640));V.t=0;V.sel=-1;vPause();
   const v=vState();$('#vtitle').textContent=v.title||'Choose a song';$('#vft').textContent=fmtT(v.start);
   songShow();
-  vLayout();vStrip();vTrans();vDraw();
+  vLayout();vStrip();vTrans();vDraw();requestAnimationFrame(()=>{vLayout();vDraw()});
 }
-function vLayout(){const st=$('#vstage'),cv=$('#vcv'),w=st.clientWidth-12,h=st.clientHeight-12;let ch=h,cw=ch*9/16;if(cw>w){cw=w;ch=cw*16/9}
+function vLayout(){const st=$('#vstage'),cv=$('#vcv'),w=st.clientWidth-12,h=st.clientHeight-12;if(w<=0||h<=0)return;let ch=h,cw=ch*9/16;if(cw>w){cw=w;ch=cw*16/9}
   const d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(cw*d);cv.height=Math.round(ch*d);cv.style.width=cw+'px';cv.style.height=ch+'px'}
 const TRANS=[['fade','Fade'],['cut','Cut'],['slide','Slide'],['zoom','Zoom'],['flash','Flash']];
 function vComp(x,W,H,frames,d,t,tr){
@@ -1817,6 +1824,7 @@ $('#vfm').onclick=()=>vStart(-1);$('#vfp').onclick=()=>vStart(1);
 $('#vft').onclick=()=>{const v=vState(),a=prompt('Start the song at (m:ss)',fmtT(v.start));if(a==null)return;const m=a.trim().match(/^(\d+)(?::(\d{1,2}))?$/);if(!m){toast('Use m:ss, e.g. 0:42');return}
   v.start=m[2]!=null?+m[1]*60+ +m[2]:+m[1];$('#vft').textContent=fmtT(v.start);V.t=0;vSeek();vDraw();scheduleSave()};
 addEventListener('resize',()=>{if($('#s-video').classList.contains('on')){vLayout();vDraw()}});
+if(window.ResizeObserver){let lw=0,lh=0;new ResizeObserver(()=>{const st=$('#vstage');if(st.clientWidth===lw&&st.clientHeight===lh)return;lw=st.clientWidth;lh=st.clientHeight;if($('#s-video').classList.contains('on')){vLayout();vDraw()}}).observe($('#vstage'))}
 // ---- YouTube player (IFrame API) ----
 let ytApi=null;
 function ytApiLoad(){if(ytApi)return ytApi;ytApi=new Promise(res=>{window.onYouTubeIframeAPIReady=()=>res();const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>{ytApi=null;toast('YouTube could not load. Check the internet connection.')};document.head.append(sc)});return ytApi}
@@ -1863,6 +1871,9 @@ function sheetTab(){
   const q=$('#ytq'),box=$('#ytres');q.value='';box.innerHTML='';q.parentNode.style.display=sheetSrc==='file'?'none':'';
   q.placeholder={yt:'Song or artist, or a YouTube link',ap:'Song or artist',sp:'Paste a Spotify song link'}[sheetSrc]||'';
   $('#ytfoot').textContent={yt:'Results from YouTube',ap:'30-second previews from Deezer',sp:'In Spotify: Share → Copy Song Link. Plays a 30 s preview unless you are logged in to Spotify in Safari.',file:'MP3, M4A or WAV from the Files app. Can be added to the saved video.'}[sheetSrc];
+  const ns=document.createElement('button');ns.className='nosong';ns.innerHTML=SVGI("<path d='M9 18V6l10-2v12'/><circle cx='6.5' cy='18' r='2.5'/><path d='M4 4l16 16'/>")+'<span>No song</span>';
+  ns.onclick=()=>{songStop();const v=vState();v.src='none';sheetClose();V.t=0;songShow();scheduleSave()};
+  setTimeout(()=>{box.prepend(ns)},0);
   if(sheetSrc==='file'){box.innerHTML=`<div class='fpick'>${SVGI(MSRC[3][2])}<span>Use a song saved on your phone</span><button class='primary' id='fpk'>Choose song file</button></div>`;$('#fpk').onclick=()=>$('#sfile').click()}
   else if(sheetSrc==='sp')box.innerHTML="<div class='yts-msg'>Spotify can’t be searched without logging in, so paste a song link above.</div>";
   else q.focus();
@@ -1901,13 +1912,16 @@ $('#sfile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.targe
 // one audio element for previews and files
 function auEl(){if(!V.au){V.au=new Audio();V.au.preload='auto';V.au.playsInline=true;V.au.onerror=()=>{if(V.au.dataset.u)toast(vState().src==='file'?'This song file can’t be played':'This preview can’t be played any more. Choose the song again.',2600)};V.au.onpause=()=>{if(V.playing&&!V.au.ended&&!V.auOwnPause)vPause()}}return V.au}
 async function songUrl(){const v=vState();if(v.src==='ap')return v.prev;if(v.src==='file'){if(!V.fileUrl){const f=await dbGet('song').catch(()=>null);if(f)V.fileUrl=URL.createObjectURL(f)}return V.fileUrl}return null}
-async function songShow(){vidOut=null;$('#vsave').textContent='Save video';const v=vState(),box=$('#ytbox'),src=v.src||'yt';box.className=src==='yt'?'yt':src==='sp'?'sp':'au';$('#vtitle').textContent=v.title||'Choose a song';$('#vft').textContent=fmtT(v.start);
+async function songShow(){vidOut=null;$('#vsave').textContent='Save video';const v=vState(),box=$('#ytbox'),src=v.src||'yt';
+  const none=src==='none';$('#ytwrap').classList.toggle('none',none);$('#ytwrap').classList.remove('emp');$('.vfrom').style.display=none?'none':'';$('#vsearch').classList.toggle('none',none);
+  box.className=src==='yt'?'yt':src==='sp'?'sp':'au';$('#vtitle').textContent=none?'No song':(v.title||'Choose a song');$('#vft').textContent=fmtT(v.start);
+  if(none){requestAnimationFrame(()=>{vLayout();vDraw()});return}
   const has=src==='yt'?!!v.id:src==='ap'?!!v.prev:src==='sp'?!!v.sp:true;
-  $('#ytempty').style.display=has?'none':'flex';if(!has){box.className='yt';return}
+  $('#ytempty').style.display=has?'none':'flex';if(!has){box.className='empty';$('#ytwrap').classList.add('emp');requestAnimationFrame(()=>{vLayout();vDraw()});return}
   if(src==='yt')return ytLoad(v.id);
   if(src==='sp')return spLoad(v.sp);
   const url=await songUrl(),c=$('#aucard');c.innerHTML='';
-  if(!url){$('#ytempty').style.display='flex';box.className='yt';return}
+  if(!url){$('#ytempty').style.display='flex';box.className='empty';$('#ytwrap').classList.add('emp');return}
   const im=v.art?Object.assign(document.createElement('img'),{src:v.art.replace('100x100bb','300x300bb'),alt:''}):Object.assign(document.createElement('span'),{className:'ph',innerHTML:SVGI(MSRC[1][2])});
   const d=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small');b.textContent=v.title||'Song';sm.textContent=src==='ap'?(v.artist?v.artist+' · ':'')+'30 s preview':'Song file';d.append(b,sm);c.append(im,d);
   const a=auEl();if(a.dataset.u!==url){a.src=url;a.dataset.u=url}}
@@ -1921,17 +1935,17 @@ async function spLoad(id){const api=await spApiLoad();const uri='spotify:track:'
       if(was&&!V.spPaused&&!V.playing){V.t=Math.max(0,V.spPos-vState().start);V.playing=true;V.tStart=V.t;V.t0=performance.now();cancelAnimationFrame(V.raf);V.raf=requestAnimationFrame(vTick);$('#vplay').innerHTML="<svg viewBox='0 0 24 24'><path d='M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' fill='currentColor'/></svg>"}
       else if(!was&&V.spPaused&&V.playing)vPause()})})}
 // common controls: the song's clock drives the preview while it plays
-function songTime(){const v=vState();
+function songTime(){const v=vState();if(v.src==='none')return null;
   if(v.src==='yt'){if(V.yt&&V.ytReady&&v.id&&V.yt.getPlayerState&&V.yt.getPlayerState()===1)return V.yt.getCurrentTime()-v.start;return null}
   if(v.src==='sp'){if(V.sp&&!V.spPaused)return V.spPos+(performance.now()-V.spAt)/1000-v.start;return null}
   if(V.au&&!V.au.paused&&V.au.dataset.u)return V.au.currentTime-v.start;return null}
-function songPlay(t){const v=vState();
+function songPlay(t){const v=vState();if(v.src==='none')return null;
   if(v.src==='yt'){if(V.yt&&V.ytReady&&v.id)try{V.yt.seekTo(v.start+t,true);V.yt.playVideo()}catch(e){}return}
   if(v.src==='sp'){if(V.sp&&v.sp)try{V.sp.seek(v.start+t);V.sp.resume()}catch(e){}return}
   const a=V.au;if(a&&a.dataset.u){try{a.currentTime=v.start+t}catch(e){}a.play().catch(()=>{})}}
 function songPause(){if(V.yt&&V.ytReady)try{V.yt.pauseVideo()}catch(e){}if(V.sp)try{V.sp.pause()}catch(e){}
   if(V.au&&!V.au.paused){V.auOwnPause=true;V.au.pause();V.auOwnPause=false}}
-function songSeek(t){const v=vState();
+function songSeek(t){const v=vState();if(v.src==='none')return null;
   if(v.src==='yt'){if(V.yt&&V.ytReady&&v.id)try{V.yt.seekTo(v.start+t,true)}catch(e){}}
   else if(v.src==='sp'){if(V.sp)try{V.sp.seek(v.start+t)}catch(e){}}
   else if(V.au&&V.au.dataset.u)try{V.au.currentTime=v.start+t}catch(e){}}
@@ -1942,7 +1956,7 @@ $('#ytq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();
 $('#ytq').addEventListener('paste',()=>setTimeout(()=>{const v=$('#ytq').value;if(ytIdOf(v)||spIdOf(v))songSearch(v)},0));
 // ---- save: silent 1080x1920 recording with the chosen times ----
 let vidOut=null;
-function vSaveAsk(){const v=vState();
+function vSaveAsk(){const v=vState();if(v.src==='none')return vSave(false);
   if(!vidOut&&(v.src==='ap'&&v.prev||v.src==='file'&&V.fileUrl)){askMenu([{l:'Save with song',fn:()=>vSave(true)},{l:'Save silent',fn:()=>vSave(false)}],$('#vsave'));return}
   vSave(false)}
 async function vSave(withSong){
