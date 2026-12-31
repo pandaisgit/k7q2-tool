@@ -277,7 +277,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .fpick .primary{flex:none;width:auto;padding:0 22px}
 .vstep{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
 .vstep button{width:28px;height:28px;border-radius:14px;background:var(--chip);color:var(--text);font-size:17px;line-height:1;display:grid;place-items:center}
-.vsel{display:flex;align-items:center;gap:8px;height:30px}
+.vsel{display:flex;align-items:center;gap:10px;height:34px}
+#vdur{min-width:44px;font-size:15px;color:var(--text);font-variant-numeric:tabular-nums}
+.vdial{position:relative;flex:1;height:34px;touch-action:none;cursor:ew-resize}
+.vdial canvas{position:absolute;inset:0;width:100%;height:100%}
+.vdial i{position:absolute;left:50%;bottom:0;width:3px;height:30px;margin-left:-1.5px;border-radius:2px;background:var(--accent)}
 .vsong{display:flex;align-items:center;gap:8px;padding:8px 12px 4px}
 .vsbtn{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:17px;background:var(--chip);font-size:14px}
 .vsbtn svg{width:16px;height:16px;flex:none;color:var(--muted)}
@@ -1852,18 +1856,30 @@ function vTrans(){const cur=vState().tr||'fade',el=$('#vtr');
   el.innerHTML=TRANS.map(([k,l])=>`<button class='chip sm2 ${k===cur?'on':''}' data-tr='${k}'>${l}</button>`).join('');
   el.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{vPush();vState().tr=b.dataset.tr;vidOut=null;$('#vsave').textContent='Save video';vTrans();
     if(!V.playing){const d=vDurs();let acc=0;const i=Math.max(0,Math.min(d.length-2,V.sel>=0?V.sel:0));for(let k=0;k<=i;k++)acc+=d[k];V.t=Math.max(0,acc-.6);vPlay()}scheduleSave()})}
+// tick dial: each tick is 0.1 s, whole seconds are tall and numbered; the value sits under the green line
+const DIAL_PX=8;
+function dialDraw(el,val){const c=el.querySelector('canvas'),W=el.clientWidth,H=el.clientHeight,dp=Math.min(devicePixelRatio||1,2);if(!W)return;
+  if(c.width!==Math.round(W*dp)){c.width=Math.round(W*dp);c.height=Math.round(H*dp)}const x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  const mu=getComputedStyle(document.documentElement).getPropertyValue('--muted').trim()||'#8b8176';x.fillStyle=mu;x.strokeStyle=mu;x.font='600 9.5px -apple-system,system-ui,sans-serif';x.textAlign='center';
+  const n0=Math.round(val*10),span=Math.ceil(W/2/DIAL_PX)+1;
+  for(let k=n0-span;k<=n0+span;k++){if(k<1||k>200)continue;const px=W/2+(k-val*10)*DIAL_PX,big=k%10===0,half=k%5===0,h=big?14:half?10:6;
+    x.globalAlpha=Math.max(.15,1-Math.abs(px-W/2)/(W/2)*.85);x.fillRect(px-.75,H-3-h,1.5,h);if(big)x.fillText(String(k/10),px,H-3-h-4)}x.globalAlpha=1}
 function vStrip(){
   const d=vDurs(),tot=vTotal(),el=$('#vstrip');
   el.innerHTML=V.list.map((c,i)=>`<i class='${i===V.sel?'sel':''}' data-i='${i}' style='flex:${d[i]};background-image:url(${V.frames[i].toDataURL('image/jpeg',.6)})'><em>${d[i].toFixed(1)}s</em>${i===V.sel?'<b></b>':''}</i>`).join('');
   const marks=[];const step=tot>40?10:tot>16?5:2;for(let s2=0;s2<=tot+.01;s2+=step)marks.push(`<span style='left:${s2/tot*100}%;transform:translateX(${s2===0?0:-50}%)'>${Math.round(s2)}s</span>`);$('#vruler').innerHTML=marks.join('');
   const vs=$('#vsel');
-  if(V.sel>=0){vs.innerHTML=`<span>Collage ${V.sel+1}</span><span class='vstep'><button data-dt='-1' aria-label='0.1 s shorter'>−</button><b id='vdur'>${d[V.sel].toFixed(1)} s</b><button data-dt='1' aria-label='0.1 s longer'>+</button></span>`;
-    vs.querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>{vPush();const i=V.sel;d[i]=Math.max(.1,Math.min(20,Math.round(d[i]*10+ +b.dataset.dt)/10));vidOut=null;$('#vsave').textContent='Save video';vStrip();vDraw();scheduleSave()})}
+  if(V.sel>=0){vs.innerHTML=`<b id='vdur'>${d[V.sel].toFixed(1)} s</b><div class='vdial' id='vdial'><canvas></canvas><i></i></div>`;
+    const dl=$('#vdial'),i=V.sel;V.dialDraw=()=>dialDraw(dl,d[i]);V.dialDraw();
+    dl.onpointerdown=e=>{e.preventDefault();dl.setPointerCapture(e.pointerId);vPush();const x0=e.clientX,v0=d[i];
+      dl.onpointermove=ev=>{const nv=Math.max(.1,Math.min(20,Math.round((v0-(ev.clientX-x0)/DIAL_PX*.1)*10)/10));if(nv===d[i])return;d[i]=nv;
+        const ii=el.children[i];ii.style.flex=nv;ii.querySelector('em').textContent=nv.toFixed(1)+'s';$('#vdur').textContent=nv.toFixed(1)+' s';V.dialDraw();vidOut=null;$('#vsave').textContent='Save video';vDraw()};
+      dl.onpointerup=dl.onpointercancel=()=>{dl.onpointermove=null;vStrip();scheduleSave()}}}
   else vs.textContent=`Total ${tot.toFixed(1)} s · tap a collage to change its time`;
   el.querySelectorAll('i').forEach(b=>b.onclick=e=>{if(e.target.tagName==='B')return;const i=+b.dataset.i;V.sel=V.sel===i?-1:i;
     let acc=0;for(let k=0;k<i;k++)acc+=d[k];if(!V.playing){V.t=acc;vSeek()}vStrip();vDraw()});
   const h=el.querySelector('b');if(h){h.onpointerdown=e=>{e.preventDefault();e.stopPropagation();vPush();const i=V.sel,x0=e.clientX,d0=d[i],pps=el.clientWidth/tot;h.setPointerCapture(e.pointerId);
-    h.onpointermove=ev=>{d[i]=Math.max(.1,Math.min(20,Math.round((d0+(ev.clientX-x0)/pps)*10)/10));const ii=el.children[i];ii.style.flex=d[i];ii.querySelector('em').textContent=d[i].toFixed(1)+'s';const vd=$('#vdur');if(vd)vd.textContent=d[i].toFixed(1)+' s';vDraw()};
+    h.onpointermove=ev=>{d[i]=Math.max(.1,Math.min(20,Math.round((d0+(ev.clientX-x0)/pps)*10)/10));const ii=el.children[i];ii.style.flex=d[i];ii.querySelector('em').textContent=d[i].toFixed(1)+'s';const vd=$('#vdur');if(vd)vd.textContent=d[i].toFixed(1)+' s';if(V.dialDraw)V.dialDraw();vDraw()};
     h.onpointerup=h.onpointercancel=()=>{h.onpointermove=null;vStrip();scheduleSave()}}}
 }
 // ---- clock: follows the YouTube player while it plays, otherwise its own timer ----
