@@ -86,7 +86,15 @@ img.panda{width:min(56vw,230px);height:auto;display:block;pointer-events:none;-w
 .th.cur{box-shadow:0 0 0 2px var(--rgap),0 0 0 4.5px var(--accent)}
 .th.cur .bd2{background:var(--accent)}
 .th{overflow:visible}
-.th img{border-radius:12px}
+.th img{border-radius:12px;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.th .x{display:none;position:absolute;top:-5px;right:-5px;width:20px;height:20px;border-radius:10px;background:var(--text);color:var(--bg);place-items:center;box-shadow:0 0 0 2px var(--rgap);z-index:2}
+.th .x::after{content:'';position:absolute;inset:-8px}
+.th .x svg{width:11px;height:11px;stroke-width:3}
+.th.cur .x{display:grid}
+#peek{position:fixed;inset:0;z-index:120;display:grid;place-items:center;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;pointer-events:none;transition:opacity .18s}
+#peek.on{opacity:1;pointer-events:auto}
+#peek img{max-width:92vw;max-height:82vh;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.4);transform:scale(.9);transition:transform .25s cubic-bezier(.2,1.3,.4,1)}
+#peek.on img{transform:scale(1)}
 .bd,.bd2{position:absolute;left:4px;bottom:4px;min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:600;place-items:center}
 .bd{display:none}
 .bd2{display:grid}
@@ -361,7 +369,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .ov.on{display:flex}
 .lhead{flex:1;min-width:0}
 .lhead b{font-size:17px}
-.lhead small{color:var(--muted);margin-left:8px;font-size:12px}
+#libcnt{color:var(--muted);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
 #libgrid{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:max-content;gap:6px;padding:10px 10px 8px;align-content:start;-webkit-overflow-scrolling:touch}
 .lc{position:relative;height:0;padding-bottom:100%;border-radius:8px;overflow:hidden;background:var(--chip)}
 .lc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -483,9 +491,10 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
   <input type='file' id='sfile' accept='audio/*,.mp3,.m4a,.wav,.aac' hidden>
 </div>
 
+<div id='peek' aria-hidden='true'><img alt=''></div>
 <div id='lib' class='ov'>
   <div id='libgrid'></div>
-  <div class='lfoot'><div class='lhead'><div><b>Your photos</b><small id='libcnt'></small></div></div><button class='chip' id='libadd'>Add more photos</button><button class='lnk' id='libdone'><b>Done</b></button></div>
+  <div class='lfoot'><div class='lhead'><span id='libcnt'></span></div><button class='sm' id='libadd' aria-label='Add more photos'><svg viewBox='0 0 24 24'><path d='M12 5v14M5 12h14'/></svg></button><button class='lnk' id='libdone'><b>Done</b></button></div>
 </div>
 
 <div id='act' class='pop'>
@@ -917,8 +926,10 @@ function addThumb(id){
   const d=document.createElement('div');d.className='th';d.dataset.id=id;
   const im=document.createElement('img');im.src=S.photos[id].thumb;
   const bd=document.createElement('span');bd.className='bd';
-  d.append(im,bd);
-  d.onclick=()=>tapPhoto(id);$('#tray').append(d);
+  const x=document.createElement('button');x.className='x';x.setAttribute('aria-label','Remove from collage');x.innerHTML=IC_X;
+  x.onclick=e=>{e.stopPropagation();if(cur().ids.includes(id))tapPhoto(id)};
+  d.append(im,bd,x);peekable(d,id);
+  d.onclick=()=>{if(Date.now()-peekEnd<500)return;tapPhoto(id)};$('#tray').append(d);
 }
 function buildTray(){
   const t=$('#tray');t.innerHTML='';
@@ -930,6 +941,17 @@ function scrollToUnused(){
   const el=[...document.querySelectorAll('.th[data-id]')].find(e=>{const id=+e.dataset.id;return !S.photos[id].gone&&!usesOf(id)});
   if(el)$('#tray').scrollTo({top:el.offsetTop-6,behavior:'smooth'});
 }
+// press and hold a photo to see it full size; let go to close
+let peekEnd=0;
+function peekable(d,id){let tm=0,x0=0,y0=0,on=false;
+  d.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;clearTimeout(tm);tm=setTimeout(()=>{on=true;peekOpen(id);const fin=()=>{removeEventListener('pointerup',fin,true);removeEventListener('pointercancel',fin,true);up()};addEventListener('pointerup',fin,true);addEventListener('pointercancel',fin,true)},380)});
+  d.addEventListener('pointermove',e=>{if(!on&&Math.hypot(e.clientX-x0,e.clientY-y0)>8)clearTimeout(tm)});
+  const up=()=>{clearTimeout(tm);if(on){on=false;peekEnd=Date.now();peekClose()}};
+  d.addEventListener('pointerup',up);d.addEventListener('pointercancel',up);d.addEventListener('contextmenu',e=>e.preventDefault())}
+function peekOpen(id){const p=S.photos[id];if(!p)return;const P=$('#peek'),im=P.querySelector('img');
+  im.src=p.thumb;if(p.file){const u=URL.createObjectURL(p.file);P.dataset.u=u;const big=new Image();big.onload=()=>{if(P.dataset.u===u)im.src=u};big.src=u}
+  P.classList.add('on')}
+function peekClose(){const P=$('#peek');P.classList.remove('on');if(P.dataset.u){const u=P.dataset.u;P.dataset.u='';setTimeout(()=>URL.revokeObjectURL(u),300)}}
 function tapPhoto(id){
   const c=cur(),k=c.ids.indexOf(id);
   if(k>=0){pushUndo();c.ids.splice(k,1);c.slots.splice(k,1);countChanged(c);S.sel=0;refresh();return}
@@ -967,13 +989,14 @@ function buildLib(){
     d.append(im,ck,bd);d.onclick=()=>setGone(i,!p.gone);g.append(d);
     if(!p.gone)n++;
   });
-  $('#libcnt').textContent='  '+n+' of '+S.photos.length;
+  $('#libcnt').textContent=n+' selected';
 }
 function setGone(i,v){
   pushUndo();S.photos[i].gone=v;
   if(v)S.collages.forEach(c=>{const k=c.ids.indexOf(i);if(k>=0){c.ids.splice(k,1);c.slots.splice(k,1);countChanged(c)}});
   S.sel=0;buildLib();refresh();
 }
+$('#peek').onclick=peekClose;
 $('#libdone').onclick=()=>$('#lib').classList.remove('on');
 $('#libadd').onclick=()=>$('#file').click();
 
