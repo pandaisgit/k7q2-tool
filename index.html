@@ -231,6 +231,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .tools button svg{width:23px;height:23px;transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
 .tools .lens{position:absolute;z-index:1;top:3px;width:44px;border-radius:20px;background:rgba(255,255,255,.92);box-shadow:0 4px 14px rgba(0,0,0,.16),inset 0 0 0 .5px rgba(0,0,0,.06),inset 0 1px 0 #fff;opacity:0;transform:scale(.8);transition:left .35s cubic-bezier(.3,1.5,.5,1),transform .35s cubic-bezier(.3,1.5,.5,1),opacity .2s;pointer-events:none}
 .tools .lens.on{opacity:1;transform:scale(1.18)}
+.tools{touch-action:none;-webkit-user-select:none;user-select:none}
+.tools .lens.drag{opacity:1;transition:transform .3s cubic-bezier(.3,1.5,.5,1),opacity .2s,background .2s;transform:translateY(-9px) scale(1.55);background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(3px) saturate(1.6);backdrop-filter:blur(3px) saturate(1.6);box-shadow:0 12px 28px rgba(0,0,0,.2),inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -1px 1px rgba(0,0,0,.06),inset 0 0 0 .5px rgba(255,255,255,.7)}
+[data-theme=dark] .tools .lens.drag{background:rgba(70,66,62,.55)}
+.tools button.hov{color:var(--accent)}
+.tools button.hov svg{transform:translateY(-9px) scale(1.4)}
 [data-theme=dark] .tools .lens{background:#3a3633;box-shadow:0 4px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08)}
 .tools button.on{color:var(--accent)}
 .tools button.on svg{transform:scale(1.14)}
@@ -290,6 +295,22 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .vstrip>i em{position:absolute;left:4px;bottom:2px;font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);font-style:normal}
 .vstrip>i.sel{box-shadow:0 0 0 2px var(--accent)}
 .vstrip>i.sel b{position:absolute;right:-7px;top:9px;bottom:9px;width:10px;border-radius:5px;background:#fff;box-shadow:0 0 0 1.5px var(--accent),0 2px 6px rgba(0,0,0,.2);z-index:2}
+.vtl{padding-top:10px}
+#vmark{position:absolute;top:2px;bottom:-4px;width:2px;margin-left:-1px;background:var(--accent);z-index:3;left:0}
+#vmark b{position:absolute;top:-4px;left:-12px;width:26px;height:26px;border-radius:13px;background:var(--accent);box-shadow:0 0 0 3px var(--bg),0 2px 6px rgba(0,0,0,.25);touch-action:none}
+#vmark b::after{content:'';position:absolute;inset:-12px}
+#vmark em{display:none;position:absolute;top:-30px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);border-radius:8px;padding:1px 7px;font-style:normal;font-weight:700;font-size:11px;white-space:nowrap}
+#vmark.drag em{display:block}
+#s-video{position:relative}
+#vpick{display:none;position:absolute;left:0;right:0;bottom:0;z-index:30;background:var(--bg);padding:8px 12px calc(10px + env(safe-area-inset-bottom));flex-direction:column;gap:8px;border-top:.5px solid var(--line)}
+#vpick.on{display:flex}
+.vph{display:flex;align-items:center;gap:10px}
+#vpt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--muted)}
+#vptime{font-size:20px;font-variant-numeric:tabular-nums}
+.vpw{position:relative;height:64px;border-radius:12px;background:var(--chip);touch-action:none;overflow:hidden}
+#vpcv{position:absolute;inset:0;width:100%;height:100%}
+.vpwin{position:absolute;top:3px;bottom:3px;left:25%;width:50%;border-radius:10px;box-shadow:inset 0 0 0 2.5px var(--accent);pointer-events:none}
+.vphint{font-size:11.5px;color:var(--muted);text-align:center}
 #vhead{position:absolute;top:12px;bottom:-2px;width:2px;border-radius:1px;background:var(--text);pointer-events:none;left:0}
 .vsel{margin:4px 12px 0;font-size:12px;color:var(--accent);font-weight:600}
 .vctl{display:flex;align-items:center;gap:8px;padding:6px 12px 10px}
@@ -427,9 +448,11 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
   <div class='vsong'><button id='vsearch' class='vsbtn'><svg viewBox='0 0 24 24'><circle cx='11' cy='11' r='6.5'/><path d='M16 16l4.5 4.5'/></svg><span id='vtitle'>Choose a song</span></button>
     <div class='vfrom'><span>from</span><button class='sm' id='vfm' aria-label='Start one second earlier'>−</button><button id='vft' aria-label='Start time'>0:00</button><button class='sm' id='vfp' aria-label='Start one second later'>+</button></div></div>
   <div id='vstage'><canvas id='vcv'></canvas></div>
-  <div class='vtl'><div class='vruler' id='vruler'></div><div class='vstrip' id='vstrip'></div><div id='vhead'></div></div>
+  <div class='vtl'><div class='vruler' id='vruler'></div><div class='vstrip' id='vstrip'></div><div id='vhead'></div><div id='vmark'><b></b><em></em></div></div>
   <div class='vsel' id='vsel'></div>
   <div class='chips' id='vtr' style='margin:4px 12px 0'></div>
+  <div id='vpick'><div class='vph'><span id='vpt'></span><b id='vptime'>0:00</b><button class='lnk' id='vpdone'><b>Done</b></button></div>
+    <div class='vpw'><canvas id='vpcv'></canvas><div class='vpwin'></div></div><div class='vphint'>Drag the song · the box is your video’s length</div></div>
   <div class='vctl'><button class='sm' id='vback' aria-label='Back'><svg viewBox='0 0 24 24'><path d='M15 5l-7 7 7 7'/></svg></button>
     <button class='sm' id='vundo' aria-label='Undo'><svg viewBox='0 0 24 24'><path d='M9 14L4 9l5-5'/><path d='M4 9h10a6 6 0 010 12h-3'/></svg></button><button class='sm' id='vrestart' aria-label='Restart'><svg viewBox='0 0 24 24'><path d='M4 12a8 8 0 108-8 8.6 8.6 0 00-6 2.5L4 8.5'/><path d='M4 4v4.5h4.5'/></svg></button>
     <button id='vplay' aria-label='Play'><svg viewBox='0 0 24 24'><path d='M8 5.5v13l11-6.5z' fill='currentColor'/></svg></button>
@@ -1337,6 +1360,18 @@ function setTool(a){
   if(S.tool==='adjust'){try{if(!localStorage.getItem('tipFit')){localStorage.setItem('tipFit','1');toast('Double-tap a photo to switch Fill and Fit',3200)}}catch(e){}}
   updNav();buildSheet();render();
 }
+// press and hold the toolbar: the highlight lifts into a glass bubble that follows the finger; let go to open that menu
+{const T=$('#tools'),L=$('#tools .lens');let tm=0,dg=false,x0=0,hov=null,eat=0,pid=0;
+  const btnAt=x=>[...T.querySelectorAll('button')].find(b=>{const r=b.getBoundingClientRect();return x>=r.left&&x<r.right});
+  const move=x=>{const r=T.getBoundingClientRect(),w=L.offsetWidth;L.style.left=Math.max(0,Math.min(r.width-w,x-r.left-w/2))+'px';
+    const b=btnAt(x);if(b!==hov){if(hov)hov.classList.remove('hov');hov=b;if(b)b.classList.add('hov')}};
+  const start=x=>{dg=true;try{T.setPointerCapture(pid)}catch(_){}const b=btnAt(x);L.style.height=(b?b.offsetHeight:44)+'px';L.classList.add('drag');move(x)};
+  T.addEventListener('pointerdown',e=>{x0=e.clientX;pid=e.pointerId;dg=false;clearTimeout(tm);tm=setTimeout(()=>start(x0),260)});
+  T.addEventListener('pointermove',e=>{if(dg)move(e.clientX);else if(Math.abs(e.clientX-x0)>10){clearTimeout(tm);start(e.clientX)}});
+  const end=e=>{clearTimeout(tm);if(!dg)return;dg=false;eat=Date.now();L.classList.remove('drag');const b=hov;if(hov)hov.classList.remove('hov');hov=null;
+    if(e.type==='pointerup'&&b){const a=b.dataset.a;if(a!=='undo'&&a!=='redo'&&S.tool!==a){setTool(a);return}}placeLens()};
+  T.addEventListener('pointerup',end);T.addEventListener('pointercancel',end);
+  T.addEventListener('click',e=>{if(Date.now()-eat<400){e.stopPropagation();e.preventDefault()}},true)}
 document.querySelectorAll('#tools button').forEach(b=>b.onclick=()=>{
   const a=b.dataset.a;
   if(a==='undo'){undo();return}
@@ -1785,7 +1820,7 @@ async function openVideo(){
   V.list=picked();if(!V.list.length){toast('No collages yet');return}
   const busy=$('#busy');busy.textContent='Preparing…';busy.classList.add('on');
   V.frames=[];for(const c of V.list){await readyC(c);V.frames.push(vRender(c,360,640))}busy.classList.remove('on');
-  go('video');vDurs();V.t=0;V.sel=-1;vPause();
+  go('video');vDurs();V.mark=0;V.t=0;V.sel=-1;vPause();
   const v=vState();$('#vtitle').textContent=v.title||'Choose a song';$('#vft').textContent=fmtT(v.start);
   songShow();
   vLayout();vStrip();vTrans();vDraw();requestAnimationFrame(()=>{vLayout();vDraw()});
@@ -1810,6 +1845,7 @@ function vDraw(){
   const cv=$('#vcv'),x=cv.getContext('2d');if(!V.frames.length)return;
   vComp(x,cv.width,cv.height,V.frames,vDurs(),Math.min(V.t,vTotal()-1e-3),vState().tr||'fade');
   const tl=$('#vstrip');$('#vhead').style.left=(Math.min(1,V.t/vTotal())*tl.clientWidth)+'px';
+  $('#vmark').style.left=(Math.min(1,(V.mark||0)/vTotal())*tl.clientWidth)+'px';
 }
 function vTrans(){const cur=vState().tr||'fade',el=$('#vtr');
   el.innerHTML=TRANS.map(([k,l])=>`<button class='chip sm2 ${k===cur?'on':''}' data-tr='${k}'>${l}</button>`).join('');
@@ -1832,21 +1868,57 @@ function vStrip(){
 // ---- clock: follows the YouTube player while it plays, otherwise its own timer ----
 function vTick(){V.raf=requestAnimationFrame(vTick);if(!V.playing)return;const v=vState();let t;
   const st=songTime();t=st!=null?st:V.tStart+(performance.now()-V.t0)/1000;
-  V.t=Math.max(0,t);if(V.t>=vTotal()){V.t=vTotal();vPause();songPause()}vDraw()}
-function vPlay(){if(V.t>=vTotal()-.05)V.t=0;V.playing=true;V.tStart=V.t;V.t0=performance.now();$('#vplay').innerHTML="<svg viewBox='0 0 24 24'><path d='M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' fill='currentColor'/></svg>";
+  V.t=Math.max(0,t);if(V.t>=vTotal()){V.t=V.mark||0;vPause();songPause()}vDraw()}
+function vPlay(){if(V.mark>=vTotal())V.mark=0;if(V.t>=vTotal()-.05)V.t=V.mark||0;V.playing=true;V.tStart=V.t;V.t0=performance.now();$('#vplay').innerHTML="<svg viewBox='0 0 24 24'><path d='M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' fill='currentColor'/></svg>";
   songPlay(V.t);
   cancelAnimationFrame(V.raf);V.raf=requestAnimationFrame(vTick)}
 function vPause(){V.playing=false;cancelAnimationFrame(V.raf);const b=$('#vplay');if(b)b.innerHTML="<svg viewBox='0 0 24 24'><path d='M8 5.5v13l11-6.5z' fill='currentColor'/></svg>"}
 function vSeek(){songSeek(V.t)}
 $('#vplay').onclick=()=>{if(V.playing){vPause();songPause()}else vPlay()};
 $('#vundo').onclick=vUndo;
-$('#vrestart').onclick=()=>{V.t=0;vSeek();vPlay()};
+$('#vrestart').onclick=()=>{V.mark=0;V.t=0;vSeek();vDraw();vPlay()};
+// start marker: drag the green handle; it clicks to the start of each collage
+{const M=$('#vmark'),H=M.querySelector('b');
+  H.onpointerdown=e=>{e.preventDefault();e.stopPropagation();H.setPointerCapture(e.pointerId);const wasP=V.playing;if(wasP){vPause();songPause()}M.classList.add('drag');
+    const st=$('#vstrip'),r=st.getBoundingClientRect(),tot=vTotal(),d=vDurs(),starts=[0];d.forEach((x,i)=>starts.push(starts[i]+x));
+    const mv=ev=>{let t=Math.max(0,Math.min(tot,(ev.clientX-r.left)/r.width*tot));const near=starts.find(q=>Math.abs(q-t)*r.width/tot<10);if(near!=null)t=near;
+      t=Math.round(t*10)/10;V.mark=t;V.t=Math.min(t,tot-.001);M.querySelector('em').textContent=t.toFixed(1)+' s';vSeek();vDraw()};
+    mv(e);H.onpointermove=mv;H.onpointerup=H.onpointercancel=()=>{H.onpointermove=null;M.classList.remove('drag')}}}
 $('#veven').onclick=()=>{const tot=vTotal(),n=V.list.length;vPush();vState().d=Array(n).fill(Math.round(tot/n*10)/10);vStrip();vDraw();scheduleSave()};
-$('#vback').onclick=()=>{vPause();songPause();showReview()};
+$('#vback').onclick=()=>{$('#vpick').classList.remove('on');vPause();songPause();showReview()};
 const vStart=dv=>{vPush();const v=vState();v.start=Math.max(0,Math.round(v.start+dv));$('#vft').textContent=fmtT(v.start);V.t=0;vSeek();vDraw();scheduleSave()};
 $('#vfm').onclick=()=>vStart(-1);$('#vfp').onclick=()=>vStart(1);
-$('#vft').onclick=()=>{const v=vState(),a=prompt('Start the song at (m:ss)',fmtT(v.start));if(a==null)return;const m=a.trim().match(/^(\d+)(?::(\d{1,2}))?$/);if(!m){toast('Use m:ss, e.g. 0:42');return}
-  v.start=m[2]!=null?+m[1]*60+ +m[2]:+m[1];$('#vft').textContent=fmtT(v.start);V.t=0;vSeek();vDraw();scheduleSave()};
+$('#vft').onclick=()=>spOpen();
+/* ---- song start picker (Instagram-style): slide the song under a fixed box as long as the video ---- */
+const SP_={};
+async function songDur(){const v=vState();
+  if(v.src==='yt'){try{const d=V.yt&&V.ytReady?V.yt.getDuration():0;if(d)return d}catch(e){}return 0}
+  if(v.src==='sp')return 30;
+  const a=V.au;if(!a||!a.dataset.u)return 0;if(a.duration&&isFinite(a.duration))return a.duration;
+  return new Promise(r=>{const to=setTimeout(()=>r(0),3000);a.addEventListener('loadedmetadata',()=>{clearTimeout(to);r(isFinite(a.duration)?a.duration:0)},{once:true})})}
+async function songPeaks(){const v=vState();if(v.src!=='ap'&&v.src!=='file')return null;const url=await songUrl();if(!url)return null;
+  if(SP_.u===url)return SP_.p;
+  try{const buf=await (await fetch(url)).arrayBuffer(),AC=window.AudioContext||window.webkitAudioContext,ac=new AC();
+    const au=await new Promise((res,rej)=>{const p=ac.decodeAudioData(buf,res,rej);if(p&&p.then)p.then(res,rej)});ac.close&&ac.close();
+    const ch=au.getChannelData(0),step=Math.floor(au.sampleRate/10),pk=new Float32Array(Math.ceil(ch.length/step));let mx=0;
+    for(let i=0;i<pk.length;i++){let m=0;for(let j=i*step,e=Math.min(ch.length,j+step);j<e;j+=8){const q=Math.abs(ch[j]);if(q>m)m=q}pk[i]=m;if(m>mx)mx=m}
+    if(mx)for(let i=0;i<pk.length;i++)pk[i]/=mx;SP_.u=url;SP_.p=pk;return pk}catch(e){SP_.u=url;SP_.p=null;return null}}
+function spDraw(){const c=$('#vpcv'),W=c.clientWidth,H=c.clientHeight,d=Math.min(devicePixelRatio||1,2);if(!W)return;if(c.width!==Math.round(W*d)){c.width=Math.round(W*d);c.height=Math.round(H*d)}
+  const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);
+  const tot=vTotal(),wl=W*.25,ww=W*.5,pps=ww/tot,s0=SP_.s,dur=SP_.dur||600,pk=SP_.p,ac=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#5f7f5b';
+  for(let px=2;px<W;px+=4){const t=s0+(px-wl)/pps;if(t<0||t>dur)continue;
+    let a=pk?pk[Math.min(pk.length-1,Math.floor(t*10))]:.3+.7*Math.abs(Math.sin(t*1.9)*Math.sin(t*.43+1)*Math.cos(t*.11));a=Math.max(.08,a||0);
+    const h=a*(H-14);x.fillStyle=px>=wl&&px<=wl+ww?ac:'rgba(128,120,110,.38)';x.beginPath();x.roundRect?x.roundRect(px-1,(H-h)/2,2.2,h,1.1):x.rect(px-1,(H-h)/2,2.2,h);x.fill()}
+  $('#vptime').textContent=fmtT(s0)}
+async function spOpen(){const v=vState();if(v.src==='none')return;vPause();songPause();
+  const P=$('#vpick'),tl=document.querySelector('#s-video .vtl');P.style.top=Math.max(0,tl.offsetTop-6)+'px';P.classList.add('on');
+  $('#vpt').textContent=v.title||'Song';SP_.s=v.start||0;SP_.p=SP_.u===(await songUrl())?SP_.p:null;SP_.dur=await songDur();spDraw();
+  songPeaks().then(p=>{SP_.p=p;spDraw()})}
+{const w=document.querySelector('.vpw');
+  w.onpointerdown=e=>{w.setPointerCapture(e.pointerId);vPause();songPause();const x0=e.clientX,s0=SP_.s,pps=w.clientWidth*.5/vTotal(),mx=SP_.dur?Math.max(0,SP_.dur-vTotal()):3600;
+    w.onpointermove=ev=>{SP_.s=Math.max(0,Math.min(mx,Math.round((s0-(ev.clientX-x0)/pps)*10)/10));spDraw()};
+    w.onpointerup=w.onpointercancel=()=>{w.onpointermove=null;const v=vState();if(v.start!==SP_.s){vPush();v.start=SP_.s;vidOut=null;$('#vsave').textContent='Save video';$('#vft').textContent=fmtT(v.start);scheduleSave()}V.t=0;vPlay()}}}
+$('#vpdone').onclick=()=>{$('#vpick').classList.remove('on');vPause();songPause();V.t=V.mark||0;vSeek();vDraw()};
 addEventListener('resize',()=>{if($('#s-video').classList.contains('on')){vLayout();vDraw()}});
 if(window.ResizeObserver){let lw=0,lh=0;new ResizeObserver(()=>{const st=$('#vstage');if(st.clientWidth===lw&&st.clientHeight===lh)return;lw=st.clientWidth;lh=st.clientHeight;if($('#s-video').classList.contains('on')){vLayout();vDraw()}}).observe($('#vstage'))}
 // ---- YouTube player (IFrame API) ----
