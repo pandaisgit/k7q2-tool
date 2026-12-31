@@ -83,7 +83,8 @@ img.panda{width:min(56vw,230px);height:auto;display:block;pointer-events:none;-w
 #tray::-webkit-scrollbar{display:none}
 .th{aspect-ratio:1;border-radius:12px;overflow:hidden;position:relative;background:var(--chip)}
 .th img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-.th.cur{box-shadow:0 0 0 2px var(--rgap),0 0 0 3.5px rgba(95,127,91,.45)}
+.th.cur{box-shadow:0 0 0 2px var(--rgap),0 0 0 4.5px var(--accent)}
+.th.cur .bd2{background:var(--accent)}
 .th{overflow:visible}
 .th img{border-radius:12px}
 .bd,.bd2{position:absolute;left:4px;bottom:4px;min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:600;place-items:center}
@@ -335,9 +336,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .lhead{flex:1;min-width:0}
 .lhead b{font-size:17px}
 .lhead small{color:var(--muted);margin-left:8px;font-size:12px}
-#libgrid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 10px 8px;align-content:start}
-.lc{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--chip)}
-.lc img{width:100%;height:100%;object-fit:cover;display:block}
+#libgrid{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:max-content;gap:6px;padding:10px 10px 8px;align-content:start;-webkit-overflow-scrolling:touch}
+.lc{position:relative;height:0;padding-bottom:100%;border-radius:8px;overflow:hidden;background:var(--chip)}
+.lc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .lc.off img{opacity:.25;filter:grayscale(1)}
 .lc .ck{position:absolute;right:5px;top:5px;width:22px;height:22px;border-radius:11px;border:2px solid #fff;background:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.3);display:grid;place-items:center;color:#fff;font-size:12px}
 .lc .ck::after{content:'\2713'}
@@ -430,9 +431,9 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
   <div class='vsel' id='vsel'></div>
   <div class='chips' id='vtr' style='margin:4px 12px 0'></div>
   <div class='vctl'><button class='sm' id='vback' aria-label='Back'><svg viewBox='0 0 24 24'><path d='M15 5l-7 7 7 7'/></svg></button>
-    <button class='sm' id='vrestart' aria-label='Restart'><svg viewBox='0 0 24 24'><path d='M4 12a8 8 0 108-8 8.6 8.6 0 00-6 2.5L4 8.5'/><path d='M4 4v4.5h4.5'/></svg></button>
+    <button class='sm' id='vundo' aria-label='Undo'><svg viewBox='0 0 24 24'><path d='M9 14L4 9l5-5'/><path d='M4 9h10a6 6 0 010 12h-3'/></svg></button><button class='sm' id='vrestart' aria-label='Restart'><svg viewBox='0 0 24 24'><path d='M4 12a8 8 0 108-8 8.6 8.6 0 00-6 2.5L4 8.5'/><path d='M4 4v4.5h4.5'/></svg></button>
     <button id='vplay' aria-label='Play'><svg viewBox='0 0 24 24'><path d='M8 5.5v13l11-6.5z' fill='currentColor'/></svg></button>
-    <button class='chip' id='veven'>Even</button><span class='sp'></span><button class='primary' id='vsave'>Save video</button></div>
+    <button class='sm' id='veven' aria-label='Make all times equal'><svg viewBox='0 0 24 24'><path d='M5 7h14M5 12h14M5 17h14'/><path d='M4 4v16M20 4v16' stroke-opacity='.45'/></svg></button><span class='sp'></span><button class='primary' id='vsave'>Save video</button></div>
 </section>
 
 <section class='screen' id='s-review'>
@@ -805,7 +806,22 @@ function draw(cv,c,srcs,ui){
     }
   }
 }
-const prevSrcs=()=>{const m={};S.photos.forEach((p,i)=>m[i]=p.prev);return m};
+const prevSrcs=()=>new Proxy({},{get:(_,i)=>{const p=S.photos[i];return p?p.prev:undefined}});
+/* ---- previews are decoded only when needed: a few hundred photos would otherwise use more memory than iPhone Safari allows ---- */
+const PREV_MAX=40,prevLRU=[];let prevRT=0;
+const PH=(()=>{const c=document.createElement('canvas');c.width=c.height=2;const x=c.getContext('2d');x.fillStyle='#d9d3c8';x.fillRect(0,0,2,2);return c})();
+function mkPhoto(o){const cv=o.prev||null;delete o.prev;
+  Object.defineProperty(o,'prev',{get(){return prevOf(o)},set(v){o._cv=v;if(v)prevTouch(o)},enumerable:false,configurable:true});
+  o._cv=null;if(cv)o.prev=cv;return o}
+function prevTouch(p){const i=prevLRU.indexOf(p);if(i>=0)prevLRU.splice(i,1);prevLRU.push(p);
+  if(prevLRU.length>PREV_MAX){const keep=new Set((cur()&&cur().ids||[]).map(i=>S.photos[i]));
+    for(let k=0;k<prevLRU.length&&prevLRU.length>PREV_MAX;k++){const q=prevLRU[k];if(keep.has(q)||q._busy)continue;prevLRU.splice(k,1);k--;q._cv=null}}}
+function prevOf(p){if(p._cv){prevTouch(p);return p._cv}loadPrev(p);return PH}
+function loadPrev(p){if(p._cv)return Promise.resolve(p._cv);if(!p.pv)return Promise.resolve(PH);
+  if(!p._ld)p._ld=blobCanvas(p.pv).then(c=>{p._cv=c;p._ld=null;prevTouch(p);clearTimeout(prevRT);prevRT=setTimeout(()=>{try{render()}catch(e){}},30);return c}).catch(()=>{p._ld=null;return PH});
+  return p._ld}
+// decode every photo of a collage before drawing it off screen (review, video)
+async function readyC(c){const ps=c.ids.map(i=>S.photos[i]).filter(Boolean);ps.forEach(p=>p._busy=1);try{await Promise.all(ps.map(loadPrev))}finally{ps.forEach(p=>p._busy=0)}}
 function render(){
   const c=cur();if(!c)return;
   const cv=$('#cv'),st=$('#stage'),cs=getComputedStyle(st);
@@ -1614,9 +1630,8 @@ async function restore(){
     const n=st.photos.length;
     for(let i=0;i<n;i++){
       const m=st.photos[i];let f=null,pv=null,cvs=null;
-      try{f=await dbGet('f'+i);pv=await dbGet('p'+i);if(pv)cvs=await blobCanvas(pv)}catch(e){}
-      if(!cvs||!f){const c0=document.createElement('canvas');c0.width=c0.height=2;S.photos.push({file:f,w:m.w,h:m.h,prev:c0,thumb:m.thumb,gone:true})}
-      else S.photos.push({file:f,w:m.w,h:m.h,prev:cvs,thumb:m.thumb,gone:st.gone.includes(i)});
+      try{f=await dbGet('f'+i);pv=await dbGet('p'+i)}catch(e){}
+      S.photos.push(mkPhoto({file:f,w:m.w,h:m.h,pv:pv||null,thumb:m.thumb,gone:!(pv&&f)||st.gone.includes(i)}));
       pk.textContent=(i+1)+' / '+n;
     }
     if(st.vid)S.vid=st.vid;Object.assign(S.g,st.g||{});Object.assign(S.all,st.all||{});if(st.ls&&st.ls.v===2)Object.assign(S.ls,st.ls);
@@ -1638,7 +1653,7 @@ async function loadPhoto(f){
     const m=Math.min(pc.width,pc.height);
     t.getContext('2d').drawImage(pc,(pc.width-m)/2,(pc.height-m)/2,m,m,0,0,160,160);
     const pv=await new Promise(r=>pc.toBlob(r,'image/jpeg',0.88));
-    return{file:f,w,h,prev:pc,thumb:t.toDataURL('image/jpeg',0.75),pv,gone:false};
+    return mkPhoto({file:f,w,h,prev:pc,thumb:t.toDataURL('image/jpeg',0.75),pv,gone:false});
   }catch(err){return null}
   finally{URL.revokeObjectURL(url);im.src=''}
 }
@@ -1648,8 +1663,8 @@ $('#file').onchange=async e=>{
   const first=$('#s-import').classList.contains('on'),pk=$('#pick');
   let done=0,bad=0;
   if(first){pk.disabled=true;pk.textContent='0 / '+files.length}
-  for(let i=0;i<files.length;i+=3){
-    const res=await Promise.all(files.slice(i,i+3).map(loadPhoto));
+  for(let i=0;i<files.length;i+=2){
+    const res=await Promise.all(files.slice(i,i+2).map(loadPhoto));
     res.forEach(r=>{done++;if(!r){bad++;return}S.photos.push(r);persistPhoto(S.photos.length-1,r);if(!first)addThumb(S.photos.length-1)});
     const msg=done+' / '+files.length;
     if(first)pk.textContent=msg;else toast(msg);
@@ -1676,12 +1691,12 @@ function delC(ci){
 function showReview(){
   go('review');S.files=null;
   const g=$('#grid');g.innerHTML='';
-  const ne=neIdx();
+  const ne=neIdx(),rq=[],gen=(showReview.g=(showReview.g||0)+1);
   ne.forEach((ci,k)=>{
     const c=S.collages[ci];
     const d=document.createElement('div');d.className='cell';
     const q=document.createElement('canvas'),[a,b]=rWH(c.ratio);
-    q.width=520;q.height=Math.round(520*b/a);draw(q,c,prevSrcs(),null);
+    q.width=520;q.height=Math.round(520*b/a);rq.push([q,c]);
     // tap ticks/unticks for saving; long-press opens the collage to edit
     let lp=null,opened=false;const open=()=>{S.cur=ci;S.sel=0;S.tool=null;go('build');refresh()};
     q.onpointerdown=()=>{opened=false;clearTimeout(lp);lp=setTimeout(()=>{opened=true;open()},480)};
@@ -1695,6 +1710,7 @@ function showReview(){
     bar.append(mk('‹',()=>moveC(k,-1)),mk('×',()=>delC(ci)),mk('›',()=>moveC(k,1)));
     d.append(q,l,tk,bar);g.append(d);
   });
+  (async()=>{for(const [q,c] of rq){if(showReview.g!==gen)return;await readyC(c);draw(q,c,prevSrcs(),null)}})();
   const left=leftCount();
   $('#rsub').textContent=ne.length+' collages · '+left+' photo'+(left===1?'':'s')+' unused';
   markSel();
@@ -1754,15 +1770,22 @@ $('#save').onclick=()=>{S.files?deliver():prepare()};
 /* ================= video maker: YouTube song + timed collages, saved as a silent video ================= */
 const YT_KEY=''; // YouTube Data API v3 key (restricted to pandaisgit.github.io); empty = search disabled, links still work
 const V={frames:[],big:null,t:0,playing:false,t0:0,tStart:0,sel:-1,raf:0,yt:null,ytReady:false,ytPlayedOnce:false,list:[]};
+// video undo: its own steps (times, transition, song start)
+const vSnap=()=>{const v=vState();return JSON.stringify({d:v.d,tr:v.tr,start:v.start})};
+function vPush(){(V.undo=V.undo||[]).push(vSnap());if(V.undo.length>60)V.undo.shift()}
+function vUndo(){const u=V.undo&&V.undo.pop();if(!u){toast('Nothing to undo');return}const o=JSON.parse(u),v=vState();v.d=o.d;v.tr=o.tr;v.start=o.start||0;
+  vidOut=null;$('#vsave').textContent='Save video';$('#vft').textContent=fmtT(v.start);vStrip();vTrans();vDraw();scheduleSave()}
 function vState(){if(!S.vid)S.vid={id:'',title:'',start:0,d:[]};if(!S.vid.src)S.vid.src='yt';return S.vid}
 function vDurs(){const v=vState(),n=V.list.length;if(v.d.length!==n)v.d=Array.from({length:n},(_,i)=>v.d[i]||2.5);return v.d}
 const vTotal=()=>vDurs().reduce((a,b)=>a+b,0);
 const fmtT=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function vRender(c,W,H){const f=document.createElement('canvas');f.width=W;f.height=H;const fx=f.getContext('2d'),[a,b]=rWH(c.ratio),k=Math.min(W/a,H/b),w=Math.round(a*k),h=Math.round(b*k);
   fx.fillStyle=eff(c,'color');fx.fillRect(0,0,W,H);const t=document.createElement('canvas');t.width=w;t.height=h;draw(t,c,prevSrcs(),null);fx.drawImage(t,(W-w)/2,(H-h)/2);t.width=t.height=0;return f}
-function openVideo(){
+async function openVideo(){
   V.list=picked();if(!V.list.length){toast('No collages yet');return}
-  go('video');vDurs();V.frames=V.list.map(c=>vRender(c,360,640));V.t=0;V.sel=-1;vPause();
+  const busy=$('#busy');busy.textContent='Preparing…';busy.classList.add('on');
+  V.frames=[];for(const c of V.list){await readyC(c);V.frames.push(vRender(c,360,640))}busy.classList.remove('on');
+  go('video');vDurs();V.t=0;V.sel=-1;vPause();
   const v=vState();$('#vtitle').textContent=v.title||'Choose a song';$('#vft').textContent=fmtT(v.start);
   songShow();
   vLayout();vStrip();vTrans();vDraw();requestAnimationFrame(()=>{vLayout();vDraw()});
@@ -1790,7 +1813,7 @@ function vDraw(){
 }
 function vTrans(){const cur=vState().tr||'fade',el=$('#vtr');
   el.innerHTML=TRANS.map(([k,l])=>`<button class='chip sm2 ${k===cur?'on':''}' data-tr='${k}'>${l}</button>`).join('');
-  el.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{vState().tr=b.dataset.tr;vidOut=null;$('#vsave').textContent='Save video';vTrans();
+  el.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{vPush();vState().tr=b.dataset.tr;vidOut=null;$('#vsave').textContent='Save video';vTrans();
     if(!V.playing){const d=vDurs();let acc=0;const i=Math.max(0,Math.min(d.length-2,V.sel>=0?V.sel:0));for(let k=0;k<=i;k++)acc+=d[k];V.t=Math.max(0,acc-.6);vPlay()}scheduleSave()})}
 function vStrip(){
   const d=vDurs(),tot=vTotal(),el=$('#vstrip');
@@ -1798,12 +1821,12 @@ function vStrip(){
   const marks=[];const step=tot>40?10:tot>16?5:2;for(let s2=0;s2<=tot+.01;s2+=step)marks.push(`<span style='left:${s2/tot*100}%;transform:translateX(${s2===0?0:-50}%)'>${Math.round(s2)}s</span>`);$('#vruler').innerHTML=marks.join('');
   const vs=$('#vsel');
   if(V.sel>=0){vs.innerHTML=`<span>Collage ${V.sel+1}</span><span class='vstep'><button data-dt='-1' aria-label='0.1 s shorter'>−</button><b id='vdur'>${d[V.sel].toFixed(1)} s</b><button data-dt='1' aria-label='0.1 s longer'>+</button></span>`;
-    vs.querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>{pushUndo();const i=V.sel;d[i]=Math.max(.5,Math.min(20,Math.round(d[i]*10+ +b.dataset.dt)/10));vidOut=null;$('#vsave').textContent='Save video';vStrip();vDraw();scheduleSave()})}
+    vs.querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>{vPush();const i=V.sel;d[i]=Math.max(.1,Math.min(20,Math.round(d[i]*10+ +b.dataset.dt)/10));vidOut=null;$('#vsave').textContent='Save video';vStrip();vDraw();scheduleSave()})}
   else vs.textContent=`Total ${tot.toFixed(1)} s · tap a collage to change its time`;
   el.querySelectorAll('i').forEach(b=>b.onclick=e=>{if(e.target.tagName==='B')return;const i=+b.dataset.i;V.sel=V.sel===i?-1:i;
     let acc=0;for(let k=0;k<i;k++)acc+=d[k];if(!V.playing){V.t=acc;vSeek()}vStrip();vDraw()});
-  const h=el.querySelector('b');if(h){h.onpointerdown=e=>{e.preventDefault();e.stopPropagation();pushUndo();const i=V.sel,x0=e.clientX,d0=d[i],pps=el.clientWidth/tot;h.setPointerCapture(e.pointerId);
-    h.onpointermove=ev=>{d[i]=Math.max(.5,Math.min(20,Math.round((d0+(ev.clientX-x0)/pps)*10)/10));const ii=el.children[i];ii.style.flex=d[i];ii.querySelector('em').textContent=d[i].toFixed(1)+'s';const vd=$('#vdur');if(vd)vd.textContent=d[i].toFixed(1)+' s';vDraw()};
+  const h=el.querySelector('b');if(h){h.onpointerdown=e=>{e.preventDefault();e.stopPropagation();vPush();const i=V.sel,x0=e.clientX,d0=d[i],pps=el.clientWidth/tot;h.setPointerCapture(e.pointerId);
+    h.onpointermove=ev=>{d[i]=Math.max(.1,Math.min(20,Math.round((d0+(ev.clientX-x0)/pps)*10)/10));const ii=el.children[i];ii.style.flex=d[i];ii.querySelector('em').textContent=d[i].toFixed(1)+'s';const vd=$('#vdur');if(vd)vd.textContent=d[i].toFixed(1)+' s';vDraw()};
     h.onpointerup=h.onpointercancel=()=>{h.onpointermove=null;vStrip();scheduleSave()}}}
 }
 // ---- clock: follows the YouTube player while it plays, otherwise its own timer ----
@@ -1816,10 +1839,11 @@ function vPlay(){if(V.t>=vTotal()-.05)V.t=0;V.playing=true;V.tStart=V.t;V.t0=per
 function vPause(){V.playing=false;cancelAnimationFrame(V.raf);const b=$('#vplay');if(b)b.innerHTML="<svg viewBox='0 0 24 24'><path d='M8 5.5v13l11-6.5z' fill='currentColor'/></svg>"}
 function vSeek(){songSeek(V.t)}
 $('#vplay').onclick=()=>{if(V.playing){vPause();songPause()}else vPlay()};
+$('#vundo').onclick=vUndo;
 $('#vrestart').onclick=()=>{V.t=0;vSeek();vPlay()};
-$('#veven').onclick=()=>{const tot=vTotal(),n=V.list.length;pushUndo();vState().d=Array(n).fill(Math.round(tot/n*10)/10);vStrip();vDraw();scheduleSave()};
+$('#veven').onclick=()=>{const tot=vTotal(),n=V.list.length;vPush();vState().d=Array(n).fill(Math.round(tot/n*10)/10);vStrip();vDraw();scheduleSave()};
 $('#vback').onclick=()=>{vPause();songPause();showReview()};
-const vStart=dv=>{const v=vState();v.start=Math.max(0,Math.round(v.start+dv));$('#vft').textContent=fmtT(v.start);V.t=0;vSeek();vDraw();scheduleSave()};
+const vStart=dv=>{vPush();const v=vState();v.start=Math.max(0,Math.round(v.start+dv));$('#vft').textContent=fmtT(v.start);V.t=0;vSeek();vDraw();scheduleSave()};
 $('#vfm').onclick=()=>vStart(-1);$('#vfp').onclick=()=>vStart(1);
 $('#vft').onclick=()=>{const v=vState(),a=prompt('Start the song at (m:ss)',fmtT(v.start));if(a==null)return;const m=a.trim().match(/^(\d+)(?::(\d{1,2}))?$/);if(!m){toast('Use m:ss, e.g. 0:42');return}
   v.start=m[2]!=null?+m[1]*60+ +m[2]:+m[1];$('#vft').textContent=fmtT(v.start);V.t=0;vSeek();vDraw();scheduleSave()};
@@ -1971,7 +1995,7 @@ async function vSave(withSong){
   const q=document.createElement('canvas');q.width=1080;q.height=1920;const x=q.getContext('2d');
   if(!q.captureStream||!window.MediaRecorder){toast('Video recording is not supported here');return}
   const busy=$('#busy');busy.textContent='Preparing…';busy.classList.add('on');await new Promise(r=>setTimeout(r,30));
-  const frames=V.list.map(c=>vRender(c,1080,1920)),d=vDurs().slice(),total=d.reduce((a,c)=>a+c,0),tr=vState().tr||'fade';
+  const frames=[];for(const c of V.list){await readyC(c);frames.push(vRender(c,1080,1920))}const d=vDurs().slice(),total=d.reduce((a,c)=>a+c,0),tr=vState().tr||'fade';
   const types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'],mime=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
   const stream=q.captureStream(30);
   if(au&&ac){try{await new Promise((res,rej)=>{if(au.readyState>=3)return res();const to=setTimeout(()=>rej(new Error('slow')),12000);au.oncanplaythrough=()=>{clearTimeout(to);res()};au.onerror=()=>{clearTimeout(to);rej(new Error('load'))}});
