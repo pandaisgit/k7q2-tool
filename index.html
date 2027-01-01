@@ -980,7 +980,7 @@ function setClean(v){
   requestAnimationFrame(render);
 }
 
-function openLib(){buildLib();$('#lib').classList.add('on')}
+function openLib(){libPrune();buildLib();$('#lib').classList.add('on')}
 function buildLib(){
   const g=$('#libgrid');g.innerHTML='';let n=0;
   S.photos.forEach((p,i)=>{
@@ -1000,8 +1000,10 @@ function setGone(i,v){
   S.sel=0;buildLib();refresh();
 }
 $('#peek').onclick=peekClose;
-$('#libdone').onclick=()=>$('#lib').classList.remove('on');
-$('#libadd').onclick=()=>{let k=0;S.photos.forEach(p=>{if(p.gone&&!p.hid){p.hid=true;k++}});if(k){buildLib();scheduleSave()}$('#file').click()};
+$('#libdone').onclick=()=>{libPrune();$('#lib').classList.remove('on')};
+// unticked photos leave the library once you press + or Done (or reopen it)
+function libPrune(){let k=0;S.photos.forEach(p=>{if(p.gone&&!p.hid){p.hid=true;k++}});if(k)scheduleSave();return k}
+$('#libadd').onclick=()=>{if(libPrune())buildLib();$('#file').click()};
 
 function setVal(k,v,grp){
   if(S.all[grp]){S.g[k]=v;S.collages.forEach(c=>c[k]=null)}else cur()[k]=v;
