@@ -286,7 +286,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .vstep{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
 .vstep button{width:28px;height:28px;border-radius:14px;background:var(--chip);color:var(--text);font-size:17px;line-height:1;display:grid;place-items:center}
 .vsel{display:flex;align-items:center;gap:10px;height:34px}
-#vdur{min-width:44px;font-size:15px;color:var(--text);font-variant-numeric:tabular-nums}
+#vsel .sm{width:30px;height:30px;flex:none}#vsel .sm svg{width:17px;height:17px}#vsel .sm:disabled{opacity:.3}
+#vdur{min-width:40px;font-size:15px;color:var(--text);font-variant-numeric:tabular-nums}
 .vdial{position:relative;flex:1;height:34px;touch-action:none;cursor:ew-resize}
 .vdial canvas{position:absolute;inset:0;width:100%;height:100%}
 .vdial i{position:absolute;left:50%;bottom:0;width:3px;height:30px;margin-left:-1.5px;border-radius:2px;background:var(--accent)}
@@ -1841,11 +1842,12 @@ $('#save').onclick=()=>{S.files?deliver():prepare()};
 const YT_KEY=''; // YouTube Data API v3 key (restricted to pandaisgit.github.io); empty = search disabled, links still work
 const V={frames:[],big:null,t:0,playing:false,t0:0,tStart:0,sel:-1,raf:0,yt:null,ytReady:false,ytPlayedOnce:false,list:[]};
 // video undo: its own steps (times, transition, song start)
-const vSnap=()=>{const v=vState();return JSON.stringify({d:v.d,tr:v.tr,start:v.start})};
+const vSnap=()=>{const v=vState();(V.refs=V.refs||[]).push({list:[...V.list],col:[...S.collages],unsel:new Set(S.unsel)});return JSON.stringify({d:v.d,tr:v.tr,start:v.start,k:V.refs.length-1})};
 function vPush(){(V.undo=V.undo||[]).push(vSnap());if(V.undo.length>60)V.undo.shift();V.redo=[]}
 function vRedo(){const r=V.redo&&V.redo.pop();if(!r){toast('Nothing to redo');return}(V.undo=V.undo||[]).push(vSnap());vApply(r)}
 function vUndo(){const u=V.undo&&V.undo.pop();if(!u){toast('Nothing to undo');return}(V.redo=V.redo||[]).push(vSnap());vApply(u)}
 function vApply(u){const o=JSON.parse(u),v=vState();v.d=o.d;v.tr=o.tr;v.start=o.start||0;
+  const r=V.refs&&V.refs[o.k];if(r){const cur=S.collages[S.cur];S.collages.splice(0,S.collages.length,...r.col);S.unsel=new Set(r.unsel);V.list=[...r.list];V.frames=V.list.map(c=>V.fc.get(c));S.cur=Math.max(0,S.collages.indexOf(cur));V.sel=-1}
   vidOut=null;vSaveIc(0);$('#vft').textContent=fmtT(v.start);SP_.s=v.start;spDraw();vStrip();vTrans();vDraw();scheduleSave()}
 function vState(){if(!S.vid)S.vid={id:'',title:'',start:0,d:[]};if(!S.vid.src)S.vid.src='yt';return S.vid}
 function vDurs(){const v=vState(),n=V.list.length;if(v.d.length!==n)v.d=Array.from({length:n},(_,i)=>v.d[i]||2.5);return v.d}
@@ -1856,7 +1858,7 @@ function vRender(c,W,H){const f=document.createElement('canvas');f.width=W;f.hei
 async function openVideo(){
   V.list=picked();if(!V.list.length){toast('No collages yet');return}
   const busy=$('#busy');busy.textContent='Preparing…';busy.classList.add('on');
-  V.frames=[];for(const c of V.list){await readyC(c);V.frames.push(vRender(c,360,640))}busy.classList.remove('on');
+  V.frames=[];V.fc=new Map();V.refs=[];V.undo=[];V.redo=[];for(const c of V.list){await readyC(c);const f=vRender(c,360,640);V.frames.push(f);V.fc.set(c,f)}busy.classList.remove('on');
   go('video');vDurs();V.mark=0;V.t=0;V.sel=-1;vPause();
   const v=vState();$('#vtitle').textContent=v.title||'Choose a song';$('#vft').textContent=fmtT(v.start);
   songShow();
@@ -1904,12 +1906,21 @@ function tX(t){const el=$('#vstrip'),d=vDurs(),k=el.children;let acc=0;if(!k.len
   for(let i=0;i<k.length;i++){if(t<=acc+d[i]+1e-6||i===k.length-1){const c=k[i];return c.offsetLeft+Math.min(1,Math.max(0,(t-acc)/d[i]))*c.offsetWidth}acc+=d[i]}return 0}
 function xT(x){const el=$('#vstrip'),d=vDurs(),k=el.children;let acc=0;
   for(let i=0;i<k.length;i++){const c=k[i];if(x<c.offsetLeft+c.offsetWidth+1||i===k.length-1)return acc+Math.min(1,Math.max(0,(x-c.offsetLeft)/c.offsetWidth))*d[i];acc+=d[i]}return 0}
+// move the selected collage left/right (also changes the collage order) or take it out of the video
+function vMove(dir){const i=V.sel,j=i+dir,d=vDurs();if(j<0||j>=V.list.length)return;vPush();
+  const a=V.list[i],b=V.list[j],ia=S.collages.indexOf(a),ib=S.collages.indexOf(b),cur=S.collages[S.cur];S.collages[ia]=b;S.collages[ib]=a;S.cur=S.collages.indexOf(cur);
+  [V.list[i],V.list[j]]=[b,a];[V.frames[i],V.frames[j]]=[V.frames[j],V.frames[i]];[d[i],d[j]]=[d[j],d[i]];V.sel=j;vidOut=null;vSaveIc(0);vStrip();vDraw();scheduleSave();
+  const t=$('#vstrip').children[j];if(t)t.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})}
+function vRemove(){const i=V.sel;if(i<0)return;if(V.list.length<2){toast('A video needs at least one collage');return}vPush();
+  S.unsel.add(V.list[i]);V.list.splice(i,1);V.frames.splice(i,1);vDurs().splice(i,1);V.sel=-1;V.t=Math.min(V.t,vTotal()-.001);if(V.mark>=vTotal())V.mark=0;
+  vidOut=null;vSaveIc(0);vStrip();vDraw();scheduleSave()}
 function vStrip(){
   const d=vDurs(),tot=vTotal(),el=$('#vstrip'),pps=vPPS();
   el.innerHTML=V.list.map((c,i)=>`<i class='${i===V.sel?'sel':''}' data-i='${i}' style='${vTileStyle(d[i],pps)};background-image:url(${V.frames[i].toDataURL('image/jpeg',.6)})'><em>${d[i].toFixed(1)}s</em>${i===V.sel?'<b></b>':''}</i>`).join('');
   const marks=[],ox=el.offsetLeft;let last=-99;for(let s2=0;s2<=tot+.01;s2+=1){const x=tX(s2)-ox;if(x-last<40)continue;last=x;marks.push(`<span style='left:${x}px;transform:translateX(${s2===0?0:-50}%)'>${Math.round(s2)}s</span>`)}$('#vruler').innerHTML=marks.join('');
   const vs=$('#vsel');
-  if(V.sel>=0){vs.innerHTML=`<b id='vdur'>${d[V.sel].toFixed(1)} s</b><div class='vdial' id='vdial'><canvas></canvas><i></i></div>`;
+  if(V.sel>=0){vs.innerHTML=`<button class='sm' id='vml' aria-label='Move left' ${V.sel===0?'disabled':''}><svg viewBox='0 0 24 24'><path d='M15 5l-7 7 7 7'/></svg></button><button class='sm' id='vmr' aria-label='Move right' ${V.sel===V.list.length-1?'disabled':''}><svg viewBox='0 0 24 24'><path d='M9 5l7 7-7 7'/></svg></button><b id='vdur'>${d[V.sel].toFixed(1)} s</b><div class='vdial' id='vdial'><canvas></canvas><i></i></div><button class='sm' id='vrm' aria-label='Remove from video'><svg viewBox='0 0 24 24'><path d='M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12'/></svg></button>`;
+    $('#vml').onclick=()=>vMove(-1);$('#vmr').onclick=()=>vMove(1);$('#vrm').onclick=vRemove;
     const dl=$('#vdial'),i=V.sel;V.dialDraw=()=>dialDraw(dl,d[i]);V.dialDraw();
     dl.onpointerdown=e=>{e.preventDefault();dl.setPointerCapture(e.pointerId);vPush();const x0=e.clientX,v0=d[i];
       dl.onpointermove=ev=>{const nv=Math.max(.1,Math.min(20,Math.round((v0-(ev.clientX-x0)/DIAL_PX*.1)*10)/10));if(nv===d[i])return;d[i]=nv;
