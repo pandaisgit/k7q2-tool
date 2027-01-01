@@ -300,19 +300,21 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 #vstage{flex:1;min-height:0;position:relative;overflow:hidden}
 #vstage #vcv{position:absolute;inset:0;margin:auto}
 #vcv{box-shadow:0 1px 3px rgba(0,0,0,.08),0 10px 30px rgba(0,0,0,.12)}
-.vtl{position:relative;margin:0 12px;touch-action:none}
+.vtl{position:relative;margin:0;padding:0 14px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.vtl::-webkit-scrollbar{display:none}
+.vstrip>i.sel b{touch-action:none}
 .vruler{position:relative;font-size:10px;color:var(--muted);height:14px}
 .vruler span{position:absolute;top:0;white-space:nowrap}
-.vstrip{display:flex;gap:2px;height:48px}
+.vstrip{display:flex;gap:2px;height:48px;width:max-content;min-width:100%}
 .vstrip>i{position:relative;border-radius:6px;background-size:cover;background-position:center;min-width:8px;font-style:normal}
 .vstrip>i em{position:absolute;left:4px;bottom:2px;font-size:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);font-style:normal}
 .vstrip>i.sel{box-shadow:0 0 0 2px var(--accent)}
 .vstrip>i.sel b{position:absolute;right:-7px;top:9px;bottom:9px;width:10px;border-radius:5px;background:#fff;box-shadow:0 0 0 1.5px var(--accent),0 2px 6px rgba(0,0,0,.2);z-index:2}
-.vtl{padding-top:10px}
-#vmark{position:absolute;top:2px;bottom:-4px;width:2px;margin-left:-1px;background:var(--accent);z-index:3;left:0}
+.vtl{padding-top:12px;padding-bottom:4px}
+#vmark{position:absolute;top:8px;bottom:0;width:2px;margin-left:-1px;background:var(--accent);z-index:3;left:0}
 #vmark b{position:absolute;top:-4px;left:-12px;width:26px;height:26px;border-radius:13px;background:var(--accent);box-shadow:0 0 0 3px var(--bg),0 2px 6px rgba(0,0,0,.25);touch-action:none}
 #vmark b::after{content:'';position:absolute;inset:-12px}
-#vmark em{display:none;position:absolute;top:-30px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);border-radius:8px;padding:1px 7px;font-style:normal;font-weight:700;font-size:11px;white-space:nowrap}
+#vmark em{display:none;position:absolute;top:-2px;left:16px;background:var(--text);color:var(--bg);border-radius:8px;padding:1px 7px;font-style:normal;font-weight:700;font-size:11px;white-space:nowrap}
 #vmark.drag em{display:block}
 #s-video{position:relative}
 #vpick{display:none;padding:0 12px 6px}
@@ -1879,8 +1881,8 @@ function vFrameAt(t){const d=vDurs();let acc=0;for(let i=0;i<d.length;i++){if(t<
 function vDraw(){
   const cv=$('#vcv'),x=cv.getContext('2d');if(!V.frames.length)return;
   vComp(x,cv.width,cv.height,V.frames,vDurs(),Math.min(V.t,vTotal()-1e-3),vState().tr||'fade');
-  const tl=$('#vstrip');$('#vhead').style.left=(Math.min(1,V.t/vTotal())*tl.clientWidth)+'px';
-  $('#vmark').style.left=(Math.min(1,(V.mark||0)/vTotal())*tl.clientWidth)+'px';
+  const hx=tX(Math.min(V.t,vTotal()));$('#vhead').style.left=hx+'px';$('#vmark').style.left=tX(V.mark||0)+'px';
+  if(V.playing){const sc=$('.vtl');if(hx>sc.scrollLeft+sc.clientWidth-30||hx<sc.scrollLeft)sc.scrollLeft=hx-40}
 }
 function vTrans(){const cur=vState().tr||'fade',el=$('#vtr');
   el.innerHTML=TRANS.map(([k,l])=>`<button class='chip sm2 ${k===cur?'on':''}' data-tr='${k}'>${l}</button>`).join('');
@@ -1894,22 +1896,30 @@ function dialDraw(el,val){const c=el.querySelector('canvas'),W=el.clientWidth,H=
   const n0=Math.round(val*10),span=Math.ceil(W/2/DIAL_PX)+1;
   for(let k=n0-span;k<=n0+span;k++){if(k<1||k>200)continue;const px=W/2+(k-val*10)*DIAL_PX,big=k%10===0,half=k%5===0,h=big?14:half?10:6;
     x.globalAlpha=Math.max(.15,1-Math.abs(px-W/2)/(W/2)*.85);x.fillRect(px-.75,H-3-h,1.5,h);if(big)x.fillText(String(k/10),px,H-3-h-4)}x.globalAlpha=1}
+// timeline: each collage is at least VMIN px wide, the strip scrolls sideways when it doesn't fit
+const VMIN=56;
+function vPPS(){const w=$('.vtl').clientWidth-28-2*Math.max(0,V.list.length-1),tot=vTotal();return Math.max(w/tot,24)}
+function vTileStyle(d,pps){return `flex:${d} 0 ${Math.max(VMIN,d*pps)}px`}
+function tX(t){const el=$('#vstrip'),d=vDurs(),k=el.children;let acc=0;if(!k.length)return 0;
+  for(let i=0;i<k.length;i++){if(t<=acc+d[i]+1e-6||i===k.length-1){const c=k[i];return c.offsetLeft+Math.min(1,Math.max(0,(t-acc)/d[i]))*c.offsetWidth}acc+=d[i]}return 0}
+function xT(x){const el=$('#vstrip'),d=vDurs(),k=el.children;let acc=0;
+  for(let i=0;i<k.length;i++){const c=k[i];if(x<c.offsetLeft+c.offsetWidth+1||i===k.length-1)return acc+Math.min(1,Math.max(0,(x-c.offsetLeft)/c.offsetWidth))*d[i];acc+=d[i]}return 0}
 function vStrip(){
-  const d=vDurs(),tot=vTotal(),el=$('#vstrip');
-  el.innerHTML=V.list.map((c,i)=>`<i class='${i===V.sel?'sel':''}' data-i='${i}' style='flex:${d[i]};background-image:url(${V.frames[i].toDataURL('image/jpeg',.6)})'><em>${d[i].toFixed(1)}s</em>${i===V.sel?'<b></b>':''}</i>`).join('');
-  const marks=[];const step=tot>40?10:tot>16?5:2;for(let s2=0;s2<=tot+.01;s2+=step)marks.push(`<span style='left:${s2/tot*100}%;transform:translateX(${s2===0?0:-50}%)'>${Math.round(s2)}s</span>`);$('#vruler').innerHTML=marks.join('');
+  const d=vDurs(),tot=vTotal(),el=$('#vstrip'),pps=vPPS();
+  el.innerHTML=V.list.map((c,i)=>`<i class='${i===V.sel?'sel':''}' data-i='${i}' style='${vTileStyle(d[i],pps)};background-image:url(${V.frames[i].toDataURL('image/jpeg',.6)})'><em>${d[i].toFixed(1)}s</em>${i===V.sel?'<b></b>':''}</i>`).join('');
+  const marks=[],ox=el.offsetLeft;let last=-99;for(let s2=0;s2<=tot+.01;s2+=1){const x=tX(s2)-ox;if(x-last<40)continue;last=x;marks.push(`<span style='left:${x}px;transform:translateX(${s2===0?0:-50}%)'>${Math.round(s2)}s</span>`)}$('#vruler').innerHTML=marks.join('');
   const vs=$('#vsel');
   if(V.sel>=0){vs.innerHTML=`<b id='vdur'>${d[V.sel].toFixed(1)} s</b><div class='vdial' id='vdial'><canvas></canvas><i></i></div>`;
     const dl=$('#vdial'),i=V.sel;V.dialDraw=()=>dialDraw(dl,d[i]);V.dialDraw();
     dl.onpointerdown=e=>{e.preventDefault();dl.setPointerCapture(e.pointerId);vPush();const x0=e.clientX,v0=d[i];
       dl.onpointermove=ev=>{const nv=Math.max(.1,Math.min(20,Math.round((v0-(ev.clientX-x0)/DIAL_PX*.1)*10)/10));if(nv===d[i])return;d[i]=nv;
-        const ii=el.children[i];ii.style.flex=nv;ii.querySelector('em').textContent=nv.toFixed(1)+'s';$('#vdur').textContent=nv.toFixed(1)+' s';V.dialDraw();vidOut=null;vSaveIc(0);vDraw()};
+        const ii=el.children[i];ii.style.cssText=vTileStyle(nv,pps)+';background-image:'+ii.style.backgroundImage;ii.querySelector('em').textContent=nv.toFixed(1)+'s';$('#vdur').textContent=nv.toFixed(1)+' s';V.dialDraw();vidOut=null;vSaveIc(0);vDraw()};
       dl.onpointerup=dl.onpointercancel=()=>{dl.onpointermove=null;vStrip();scheduleSave()}}}
   else vs.textContent='';
   el.querySelectorAll('i').forEach(b=>b.onclick=e=>{if(e.target.tagName==='B')return;const i=+b.dataset.i;V.sel=V.sel===i?-1:i;
     let acc=0;for(let k=0;k<i;k++)acc+=d[k];if(!V.playing){V.t=acc;vSeek()}vStrip();vDraw()});
-  const h=el.querySelector('b');if(h){h.onpointerdown=e=>{e.preventDefault();e.stopPropagation();vPush();const i=V.sel,x0=e.clientX,d0=d[i],pps=el.clientWidth/tot;h.setPointerCapture(e.pointerId);
-    h.onpointermove=ev=>{d[i]=Math.max(.1,Math.min(20,Math.round((d0+(ev.clientX-x0)/pps)*10)/10));const ii=el.children[i];ii.style.flex=d[i];ii.querySelector('em').textContent=d[i].toFixed(1)+'s';const vd=$('#vdur');if(vd)vd.textContent=d[i].toFixed(1)+' s';if(V.dialDraw)V.dialDraw();vDraw()};
+  const h=el.querySelector('b');if(h){h.onpointerdown=e=>{e.preventDefault();e.stopPropagation();vPush();const i=V.sel,x0=e.clientX,d0=d[i],pp=Math.max(pps,VMIN/Math.max(d0,.1)*.6);h.setPointerCapture(e.pointerId);
+    h.onpointermove=ev=>{d[i]=Math.max(.1,Math.min(20,Math.round((d0+(ev.clientX-x0)/pp)*10)/10));const ii=el.children[i];ii.style.cssText=vTileStyle(d[i],pps)+';background-image:'+ii.style.backgroundImage;ii.querySelector('em').textContent=d[i].toFixed(1)+'s';const vd=$('#vdur');if(vd)vd.textContent=d[i].toFixed(1)+' s';if(V.dialDraw)V.dialDraw();vDraw()};
     h.onpointerup=h.onpointercancel=()=>{h.onpointermove=null;vStrip();scheduleSave()}}}
 }
 // ---- clock: follows the YouTube player while it plays, otherwise its own timer ----
@@ -1928,7 +1938,7 @@ $('#vrestart').onclick=()=>{V.mark=0;V.t=0;vSeek();vDraw();vPlay()};
 {const M=$('#vmark'),H=M.querySelector('b');
   H.onpointerdown=e=>{e.preventDefault();e.stopPropagation();H.setPointerCapture(e.pointerId);const wasP=V.playing;if(wasP){vPause();songPause()}M.classList.add('drag');
     const st=$('#vstrip'),r=st.getBoundingClientRect(),tot=vTotal(),d=vDurs(),starts=[0];d.forEach((x,i)=>starts.push(starts[i]+x));
-    const mv=ev=>{let t=Math.max(0,Math.min(tot,(ev.clientX-r.left)/r.width*tot));const near=starts.find(q=>Math.abs(q-t)*r.width/tot<10);if(near!=null)t=near;
+    const sc=$('.vtl'),mv=ev=>{const x=ev.clientX-sc.getBoundingClientRect().left+sc.scrollLeft;let t=Math.max(0,Math.min(tot,xT(x)));const near=starts.find(q=>Math.abs(tX(q)-x)<10);if(near!=null)t=near;
       t=Math.round(t*10)/10;V.mark=t;V.t=Math.min(t,tot-.001);M.querySelector('em').textContent=t.toFixed(1)+' s';vSeek();vDraw()};
     mv(e);H.onpointermove=mv;H.onpointerup=H.onpointercancel=()=>{H.onpointermove=null;M.classList.remove('drag')}}}
 $('#veven').onclick=()=>{const tot=vTotal(),n=V.list.length;vPush();vState().d=Array(n).fill(Math.round(tot/n*10)/10);vStrip();vDraw();scheduleSave()};
