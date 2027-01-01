@@ -316,7 +316,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 #vstage{flex:1;min-height:0;position:relative;overflow:hidden}
 #vstage #vcv{position:absolute;inset:0;margin:auto}
 #vcv{box-shadow:0 1px 3px rgba(0,0,0,.08),0 10px 30px rgba(0,0,0,.12)}
-.vtl{position:relative;margin:0;padding:0 14px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.vtl{position:relative;margin:0;padding:0;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+.vtin{position:relative;width:max-content;will-change:transform}
+#vtr{height:34px;align-items:center;flex-wrap:nowrap}
+#tip{position:fixed;z-index:200;max-width:min(260px,calc(100% - 20px));padding:8px 12px;border-radius:14px;background:var(--text);color:var(--bg);font-size:13px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s;pointer-events:none}
+#tip.on{opacity:1;transform:none}
 .vtl::-webkit-scrollbar{display:none}
 .vstrip>i.sel b{touch-action:none}
 .vruler{position:relative;font-size:10px;color:var(--muted);height:14px}
@@ -490,7 +494,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
     <div class='vfrom'><span id='vft'>0:00</span></div></div>
   <div id='vpick'><div class='vpw'><canvas id='vpcv'></canvas><div class='vpwin'></div></div></div>
   <div id='vstage'><canvas id='vcv'></canvas></div>
-  <div class='vtlw'><div class='vtl'><div class='vruler' id='vruler'></div><div class='vstrip' id='vstrip'></div><div id='vbeats'></div></div><div id='vmark'><b></b><em></em></div></div>
+  <div class='vtlw'><div class='vtl'><div class='vtin'><div class='vruler' id='vruler'></div><div class='vstrip' id='vstrip'></div><div id='vbeats'></div></div></div><div id='vmark'><b></b><em></em></div></div>
   <div class='vsel' id='vsel'></div>
   <div class='chips' id='vtr' style='margin:4px 12px 0'></div>
   <div id='vtap'><b></b><span></span><button class='lnk' id='vtapd'><b>Done</b></button></div>
@@ -543,7 +547,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
 
 <input type='file' id='file' accept='image/*' multiple hidden>
 <input id='tinline' type='text' maxlength='80' enterkeyhint='done' autocomplete='off' spellcheck='false' aria-label='Text'>
-<div id='ghost'></div><div id='toast'></div><div id='busy'></div>
+<div id='ghost'></div><div id='tip'></div><div id='toast'></div><div id='busy'></div>
 
 <script>
 (()=>{
@@ -915,6 +919,9 @@ function applySnap(s){
 function undo(){const s=S.undo.pop();if(!s){toast('Nothing to undo');return}S.redo.push(snap());applySnap(s)}
 function redo(){const s=S.redo.pop();if(!s)return;S.undo.push(snap());applySnap(s)}
 let tt;
+// small bubble just above a button, so the message shows where you tapped
+let tipT=0;function tip(el,m,ms){const t=$('#tip');if(!el||!el.getBoundingClientRect){toast(m,ms);return}t.textContent=m;t.classList.add('on');const r=el.getBoundingClientRect(),w=t.offsetWidth;
+  t.style.left=Math.max(10,Math.min(innerWidth-w-10,r.left+r.width/2-w/2))+'px';t.style.top=Math.max(8,r.top-t.offsetHeight-8)+'px';clearTimeout(tipT);tipT=setTimeout(()=>t.classList.remove('on'),ms||1600)}
 function toast(m,ms){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),ms||1600)}
 function go(n){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+n));document.documentElement.classList.toggle('start',n==='import');syncThemeColor()}
 function syncThemeColor(){const st=document.documentElement.classList.contains('start');document.querySelector('meta[name=theme-color]').content=st?'#ffffff':document.documentElement.dataset.theme==='dark'?'#141312':'#faf7f1'}
@@ -1908,8 +1915,8 @@ function vDraw(){
   vComp(x,cv.width,cv.height,V.frames,vDurs(),Math.min(V.t,vTotal()-1e-3),vState().tr||'fade');
   // one green handle = play position; it waits at the edge when its spot is scrolled out of view
   // the green line stays in the middle; the collages slide under it
-  const sc=$('.vtl'),M=$('#vmark');M.querySelector('em').textContent=V.t.toFixed(1)+' s';
-  if(!V.scrub){const x=Math.round(tX(Math.min(V.t,vTotal()))-sc.clientWidth/2);if(Math.abs(sc.scrollLeft-x)>=1){V.progX=x;sc.scrollLeft=x}}
+  const M=$('#vmark');M.querySelector('em').textContent=V.t.toFixed(1)+' s';
+  if(!V.scrub)vSX(tX(Math.min(V.t,vTotal()))-$('.vtl').clientWidth/2)
 }
 function vTrans(){const el=$('#vtr');
   if(V.sel>=0){el.innerHTML=`<button class='sm' id='vml' aria-label='Move left' ${V.sel===0?'disabled':''}><svg viewBox='0 0 24 24'><path d='M15 5l-7 7 7 7'/></svg></button><button class='sm' id='vmr' aria-label='Move right' ${V.sel===V.list.length-1?'disabled':''}><svg viewBox='0 0 24 24'><path d='M9 5l7 7-7 7'/></svg></button><button class='chip sm2' id='ved'>${IC_ED}<span>Edit</span></button><button class='chip sm2' id='vrm'>${IC_RM}<span>Remove</span></button>`;
@@ -1928,6 +1935,8 @@ function dialDraw(el,val){const c=el.querySelector('canvas'),W=el.clientWidth,H=
     x.globalAlpha=Math.max(.15,1-Math.abs(px-W/2)/(W/2)*.85);x.fillRect(px-.75,H-3-h,1.5,h);if(big)x.fillText(String(k/10),px,H-3-h-4)}x.globalAlpha=1}
 // timeline: each collage is at least VMIN px wide, the strip scrolls sideways when it doesn't fit
 const VMIN=56;
+// the timeline slides under the fixed middle line: sx is how far it has slid
+function vSX(x){const W=$('.vtl').clientWidth,max=Math.max(0,tX(vTotal())-W/2);V.sx=Math.max(0,Math.min(max,x));$('.vtin').style.transform=`translate3d(${-V.sx}px,0,0)`}
 function vPPS(){const w=$('.vtl').clientWidth-28-2*Math.max(0,V.list.length-1),tot=vTotal();return Math.max(w/tot,24)}
 function vTileStyle(d,pps){return `flex:${d} 0 ${Math.max(VMIN,d*pps)}px`}
 function tX(t){const el=$('#vstrip'),d=vDurs(),k=el.children;let acc=0;if(!k.length)return 0;
@@ -1938,18 +1947,21 @@ function xT(x){const el=$('#vstrip'),d=vDurs(),k=el.children;let acc=0;
 function vMove(dir){const i=V.sel,j=i+dir,d=vDurs();if(j<0||j>=V.list.length)return;vPush();
   const a=V.list[i],b=V.list[j],ia=S.collages.indexOf(a),ib=S.collages.indexOf(b),cur=S.collages[S.cur];S.collages[ia]=b;S.collages[ib]=a;S.cur=S.collages.indexOf(cur);
   [V.list[i],V.list[j]]=[b,a];[V.frames[i],V.frames[j]]=[V.frames[j],V.frames[i]];[d[i],d[j]]=[d[j],d[i]];const lk=vLk();[lk[i],lk[j]]=[lk[j],lk[i]];V.sel=j;vidOut=null;vSaveIc(0);vStrip();vDraw();scheduleSave();
-  const t=$('#vstrip').children[j];if(t)t.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})}
+}
 function vRemove(){const i=V.sel;if(i<0)return;if(V.list.length<2){toast('A video needs at least one collage');return}vPush();
   S.unsel.add(V.list[i]);V.list.splice(i,1);V.frames.splice(i,1);vLk().splice(i,1);vDurs().splice(i,1);V.sel=-1;V.t=Math.min(V.t,vTotal()-.001);if(V.mark>=vTotal())V.mark=0;
   vidOut=null;vSaveIc(0);vStrip();vDraw();scheduleSave()}
-const IC_LK="<svg viewBox='0 0 24 24'><rect x='5' y='11' width='14' height='9' rx='2'/><path d='M8 11V8a4 4 0 018 0v3'/></svg>",IC_UL="<svg viewBox='0 0 24 24'><rect x='5' y='11' width='14' height='9' rx='2'/><path d='M8 11V8a4 4 0 017.5-2'/></svg>",IC_NB="<svg viewBox='0 0 24 24'><circle cx='7' cy='17' r='2.5'/><path d='M9.5 17V6l5-1.5'/><path d='M14 13h7M18 10l3 3-3 3'/></svg>",IC_SN="<svg viewBox='0 0 24 24'><path d='M6 4h4v7a2 2 0 004 0V4h4v7a6 6 0 01-12 0z'/><path d='M6 8h4M14 8h4'/></svg>",IC_ED="<svg viewBox='0 0 24 24'><path d='M4 20h4L19 9l-4-4L4 16z'/><path d='M13 7l4 4'/></svg>",IC_RM="<svg viewBox='0 0 24 24'><path d='M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12'/></svg>";
+const IC_LK="<svg viewBox='0 0 24 24'><rect x='5' y='11' width='14' height='9' rx='2'/><path d='M8 11V8a4 4 0 018 0v3'/></svg>",IC_UL="<svg viewBox='0 0 24 24'><rect x='5' y='11' width='14' height='9' rx='2'/><path d='M8 11V8a4 4 0 017.5-2'/></svg>",IC_NB="<svg viewBox='0 0 24 24'><circle cx='7' cy='17' r='2.5'/><path d='M9.5 17V6l5-1.5'/><path d='M14 13h7M18 10l3 3-3 3'/></svg>",IC_PB="<svg viewBox='0 0 24 24'><circle cx='7' cy='17' r='2.5'/><path d='M9.5 17V6l5-1.5'/><path d='M21 13h-7M17 10l-3 3 3 3'/></svg>",IC_SN="<svg viewBox='0 0 24 24'><path d='M6 4h4v7a2 2 0 004 0V4h4v7a6 6 0 01-12 0z'/><path d='M6 8h4M14 8h4'/></svg>",IC_ED="<svg viewBox='0 0 24 24'><path d='M4 20h4L19 9l-4-4L4 16z'/><path d='M13 7l4 4'/></svg>",IC_RM="<svg viewBox='0 0 24 24'><path d='M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12'/></svg>";
 // the beat in video time: first beat after the start point (off) and the beat length (P)
 function vGrid(){const g=V.g;if(!g)return null;const v=vState(),s=g.song?v.start||0:0;if(!g.song&&(!V.tap||V.tap.start!==(v.start||0)))return null;
   const P=g.P,b0=g.ph+Math.ceil((s+.05-g.ph)/P)*P;return {P,off:b0-s,g,s}}
 function vBeats(){const el=$('#vbeats'),G=vGrid();if(!G){el.innerHTML='';el.style.display='none';return}el.style.display='';const tot=vTotal(),h=[];
   for(let k=0;;k++){const t=G.off+k*G.P;if(t>tot+.01)break;h.push(`<span class='${k%4===0?'b':''}' style='left:${tX(t)-$('#vstrip').offsetLeft}px'></span>`)}el.innerHTML=h.join('')}
-function vNextBeat(){const G=vGrid();if(!G){toast('Find the beat first: tap the timing button');return}const i=V.sel,d=vDurs();let st=0;for(let k=0;k<i;k++)st+=d[k];
-  const e=st+d[i],k=Math.floor((e+.02-G.off)/G.P)+1,bt=G.off+Math.max(0,k)*G.P;if(bt-st>20)return;vPush();d[i]=Math.round((bt-st)*1000)/1000;vLk()[i]=true;vidOut=null;vSaveIc(0);vStrip();vDraw();scheduleSave()}
+function vStepBeat(dir){const btn=$(dir>0?'#vnb':'#vpb'),G=vGrid();if(!G){tip(btn,'Find the beat first: tap the timing button (bars icon)');return}const i=V.sel,d=vDurs();let st=0;for(let k=0;k<i;k++)st+=d[k];
+  const e=st+d[i];let bt;if(dir>0)bt=G.off+Math.max(0,Math.floor((e+.02-G.off)/G.P)+1)*G.P;else bt=G.off+(Math.ceil((e-.02-G.off)/G.P)-1)*G.P;
+  if(bt-st<.1){tip(btn,'Already ends on the first beat it can');return}if(bt-st>20){tip(btn,'That would be over 20 s');return}
+  vPush();d[i]=Math.round((bt-st)*1000)/1000;vLk()[i]=true;vidOut=null;vSaveIc(0);vStrip();vDraw();scheduleSave();
+  tip($(dir>0?'#vnb':'#vpb'),(dir>0?'Longer: ends on the next beat · ':'Shorter: ends on the previous beat · ')+d[i].toFixed(1)+' s, locked')}
 // fit unlocked collages to the beat; after a locked one the next cut goes back on the beat
 function beatFit(G,N,strong){const d=vDurs().slice(),lk=vLk(),P=G.P,bt=k=>G.off+k*P,r=x=>Math.round(x*1000)/1000;let t=0;
   const sf=j=>{const g=G.g,c=Math.round((bt(j)+G.s)*g.fps);let m=0;for(let q=c-3;q<=c+3;q++)m=Math.max(m,g.f[q]||0);return m};
@@ -1957,23 +1969,23 @@ function beatFit(G,N,strong){const d=vDurs().slice(),lk=vLk(),P=G.P,bt=k=>G.off+
     if(strong){let bv=-1;for(let j=k+2;j<=k+6;j++){const v=sf(j)*(j-k===4?1.15:1);if(v>bv&&bt(j)-t>=.1){bv=v;end=bt(j)}}}
     else{const a=bt(k+N-1),b=bt(k+N);end=(a-t>=.1&&Math.abs(a-t-N*P)<Math.abs(b-t-N*P))?a:b}
     d[i]=r(Math.min(20,end-t));t+=d[i]}return d}
-function vEdit(){const c=V.list[V.sel];if(!c)return;V.ret={sel:V.sel,t:V.t,mark:V.mark,sl:$('.vtl').scrollLeft};vPause();songPause();
+function vEdit(){const c=V.list[V.sel];if(!c)return;V.ret={sel:V.sel,t:V.t,mark:V.mark};vPause();songPause();
   S.cur=S.collages.indexOf(c);S.sel=0;S.tool=null;S.editKey=null;go('build');refresh();$('#vret').classList.add('on')}
 async function vReturn(){$('#vret').classList.remove('on');const busy=$('#busy');busy.textContent='Preparing…';busy.classList.add('on');await new Promise(r=>setTimeout(r,30));
   const d=vDurs(),lk=vLk();for(let i=V.list.length-1;i>=0;i--){const c=V.list[i];if(!S.collages.includes(c)||!c.ids.length){V.list.splice(i,1);d.splice(i,1);lk.splice(i,1)}}
   if(!V.list.length){busy.classList.remove('on');showReview();return}
   V.frames=[];for(const c of V.list){await readyC(c);const f=vRender(c,360,640);V.frames.push(f);V.fc.set(c,f)}busy.classList.remove('on');
   const r=V.ret||{};go('video');V.sel=r.sel!=null&&r.sel<V.list.length?r.sel:-1;V.t=Math.min(r.t||0,vTotal()-.001);V.mark=r.mark||0;vidOut=null;vSaveIc(0);
-  vLayout();vStrip();vDraw();requestAnimationFrame(()=>{vLayout();$('.vtl').scrollLeft=r.sl||0;vDraw()});scheduleSave()}
+  vLayout();vStrip();vDraw();requestAnimationFrame(()=>{vLayout();vDraw()});scheduleSave()}
 function vStrip(){
-  const d=vDurs(),lk=vLk(),tot=vTotal(),el=$('#vstrip'),pps=vPPS(),sc0=$('.vtl'),pad=Math.round(sc0.clientWidth/2);sc0.style.paddingLeft=pad+'px';sc0.style.paddingRight='0';el.style.paddingRight=pad+'px';
+  const d=vDurs(),lk=vLk(),tot=vTotal(),el=$('#vstrip'),pps=vPPS(),pad=Math.round($('.vtl').clientWidth/2);$('.vtin').style.paddingLeft=pad+'px';$('.vtin').style.paddingRight=pad+'px';el.style.paddingRight='0';
   el.innerHTML=V.list.map((c,i)=>`<i class='${i===V.sel?'sel':''}' data-i='${i}' style='${vTileStyle(d[i],pps)};background-image:url(${V.frames[i].toDataURL('image/jpeg',.6)})'><em>${d[i].toFixed(1)}s</em>${lk[i]?`<u class='lkb'>${IC_LK}</u>`:''}${i===V.sel?'<b></b>':''}</i>`).join('');
   vBeats();
   const marks=[],ox=el.offsetLeft;let last=-99;for(let s2=0;s2<=tot+.01;s2+=1){const x=tX(s2)-ox;if(x-last<40)continue;last=x;marks.push(`<span style='left:${x}px;transform:translateX(${s2===0?0:-50}%)'>${Math.round(s2)}s</span>`)}$('#vruler').innerHTML=marks.join('');
   const vs=$('#vsel');
-  if(V.sel>=0){vs.innerHTML=`<b id='vdur'>${d[V.sel].toFixed(1)} s</b><div class='vdial' id='vdial'><canvas></canvas><i></i></div><button class='sm ${lk[V.sel]?'on':''}' id='vlk' aria-label='${lk[V.sel]?'Unlock time':'Lock time'}'>${lk[V.sel]?IC_LK:IC_UL}</button><button class='sm' id='vnb' aria-label='End on the next beat'>${IC_NB}</button><button class='sm ${vState().snap?'on':''}' id='vsn' aria-label='Snap edges to the beat'>${IC_SN}</button>`;
-    $('#vlk').onclick=()=>{vPush();lk[V.sel]=!lk[V.sel];vStrip();scheduleSave()};$('#vnb').onclick=vNextBeat;
-    $('#vsn').onclick=()=>{const v=vState();v.snap=!v.snap;if(v.snap&&!vGrid())toast('Find the beat first: tap the timing button');else toast(v.snap?'Edges snap to the beat':'Snapping off',900);vStrip();scheduleSave()};
+  if(V.sel>=0){vs.innerHTML=`<b id='vdur'>${d[V.sel].toFixed(1)} s</b><div class='vdial' id='vdial'><canvas></canvas><i></i></div><button class='sm ${lk[V.sel]?'on':''}' id='vlk' aria-label='${lk[V.sel]?'Locked: beat matching keeps this time. Tap to unlock':'Unlocked: beat matching can change this time. Tap to lock'}'>${lk[V.sel]?IC_LK:IC_UL}</button><button class='sm' id='vpb' aria-label='Shorter: end this collage on the previous beat'>${IC_PB}</button><button class='sm' id='vnb' aria-label='Longer: end this collage on the next beat'>${IC_NB}</button><button class='sm ${vState().snap?'on':''}' id='vsn' aria-label='Snap: dragging an edge clicks to the beats'>${IC_SN}</button>`;
+    $('#vlk').onclick=()=>{vPush();lk[V.sel]=!lk[V.sel];vStrip();scheduleSave();tip($('#vlk'),lk[V.sel]?'Locked: beat matching keeps this time':'Unlocked: beat matching can change this time')};$('#vnb').onclick=()=>vStepBeat(1);$('#vpb').onclick=()=>vStepBeat(-1);
+    $('#vsn').onclick=()=>{const v=vState();v.snap=!v.snap;vStrip();scheduleSave();tip($('#vsn'),!v.snap?'Snap off':vGrid()?'Snap on: dragging an edge clicks to the beats':'Snap on. Find the beat first with the timing button')};
     const dl=$('#vdial'),i=V.sel;V.dialDraw=()=>dialDraw(dl,d[i]);V.dialDraw();
     dl.onpointerdown=e=>{e.preventDefault();dl.setPointerCapture(e.pointerId);vPush();const x0=e.clientX,v0=d[i];
       dl.onpointermove=ev=>{const nv=Math.max(.1,Math.min(20,Math.round((v0-(ev.clientX-x0)/DIAL_PX*.1)*10)/10));if(nv===d[i])return;d[i]=nv;
@@ -1981,8 +1993,7 @@ function vStrip(){
       dl.onpointerup=dl.onpointercancel=()=>{dl.onpointermove=null;if(d[i]!==v0)lk[i]=true;vStrip();scheduleSave()}}}
   else vs.textContent='';
   vTrans();
-  el.querySelectorAll('i').forEach(b=>b.onclick=e=>{if(e.target.tagName==='B')return;const i=+b.dataset.i;V.sel=V.sel===i?-1:i;
-    let acc=0;for(let k=0;k<i;k++)acc+=d[k];if(!V.playing){V.t=acc;V.mark=acc;vSeek()}vStrip();vDraw()});
+  el.querySelectorAll('i').forEach(b=>b.onclick=e=>{if(e.target.tagName==='B'||Date.now()-(V.dragEnd||0)<350)return;const i=+b.dataset.i;V.sel=V.sel===i?-1:i;vStrip();vDraw()});
   const h=el.querySelector('b');if(h){h.onpointerdown=e=>{e.preventDefault();e.stopPropagation();vPush();const i=V.sel,x0=e.clientX,d0=d[i],pp=Math.max(pps,VMIN/Math.max(d0,.1)*.6);h.setPointerCapture(e.pointerId);
     const G=vState().snap&&vGrid();let st0=0;for(let k=0;k<i;k++)st0+=d[k];
     h.onpointermove=ev=>{let nd=d0+(ev.clientX-x0)/pp;if(G){const e=st0+nd,k=Math.round((e-G.off)/G.P);const bt=G.off+k*G.P;if(bt-st0>=.1)nd=bt-st0}d[i]=Math.max(.1,Math.min(20,G?Math.round(nd*1000)/1000:Math.round(nd*10)/10));const ii=el.children[i];ii.style.cssText=vTileStyle(d[i],pps)+';background-image:'+ii.style.backgroundImage;ii.querySelector('em').textContent=d[i].toFixed(1)+'s';const vd=$('#vdur');if(vd)vd.textContent=d[i].toFixed(1)+' s';if(V.dialDraw)V.dialDraw();vDraw()};
@@ -2001,11 +2012,24 @@ $('#vplay').onclick=()=>{if(V.playing){vPause();songPause()}else vPlay()};
 $('#vundo').onclick=vUndo;$('#vredo').onclick=vRedo;
 $('#vret').onclick=vReturn;
 // sliding the collages moves the time under the middle line
-{const sc=$('.vtl');let tmo=0;
-  sc.addEventListener('pointerdown',e=>{if(e.target.closest('.vstrip>i.sel b'))return;if(V.playing){vPause();songPause()}},{passive:true});
-  sc.addEventListener('scroll',()=>{if(V.progX!=null&&Math.abs(sc.scrollLeft-V.progX)<1.5){V.progX=null;return}V.progX=null;if(V.playing)return;
-    V.scrub=true;$('#vmark').classList.add('drag');const t=Math.max(0,Math.min(vTotal()-.001,xT(sc.scrollLeft+sc.clientWidth/2)));V.t=t;V.mark=t;vSeek();vDraw();
-    clearTimeout(tmo);tmo=setTimeout(()=>{V.scrub=false;$('#vmark').classList.remove('drag')},180)},{passive:true})}
+{const sc=$('.vtl');let st=null,raf=0;
+  const setT=()=>{V.t=Math.max(0,Math.min(vTotal()-.001,xT(V.sx+sc.clientWidth/2)));V.mark=V.t;vSeek();vDraw()};
+  const stop=()=>{cancelAnimationFrame(raf);raf=0;V.scrub=false;$('#vmark').classList.remove('drag')};
+  sc.addEventListener('pointerdown',e=>{if(e.target.closest('.vstrip>i.sel b'))return;if(V.playing){vPause();songPause()}cancelAnimationFrame(raf);raf=0;
+    st={id:e.pointerId,x0:e.clientX,sx0:V.sx||0,moved:false,pts:[[e.clientX,performance.now()]]}});
+  sc.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;const dx=e.clientX-st.x0;
+    if(!st.moved){if(Math.abs(dx)<6)return;st.moved=true;V.scrub=true;$('#vmark').classList.add('drag');try{sc.setPointerCapture(e.pointerId)}catch(_){}}
+    vSX(st.sx0-dx);setT();st.pts.push([e.clientX,performance.now()]);if(st.pts.length>6)st.pts.shift()});
+  const up=e=>{if(!st||e.pointerId!==st.id)return;const s0=st;st=null;if(!s0.moved)return;V.dragEnd=Date.now();
+    const a=s0.pts[0],b=s0.pts[s0.pts.length-1],dt=b[1]-a[1];let v=dt>0&&performance.now()-b[1]<80?-(b[0]-a[0])/dt:0,last=performance.now();
+    if(Math.abs(v)<.05){stop();return}
+    const glide=now=>{const d=now-last;last=now;const before=V.sx;vSX(V.sx+v*d);setT();v*=Math.pow(.994,d);if(Math.abs(v)<.02||V.sx===before){stop();return}raf=requestAnimationFrame(glide)};raf=requestAnimationFrame(glide)};
+  sc.addEventListener('pointerup',up);sc.addEventListener('pointercancel',up)}
+// hold any button on the video screen to see what it does
+{let tm=0,fired=false;const S0=$('#s-video');
+  S0.addEventListener('pointerdown',e=>{const b=e.target.closest('button[aria-label]');fired=false;clearTimeout(tm);if(!b)return;tm=setTimeout(()=>{fired=true;tip(b,b.getAttribute('aria-label'),2400)},450)});
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>S0.addEventListener(t,()=>clearTimeout(tm)));
+  S0.addEventListener('click',e=>{if(fired){fired=false;e.stopPropagation();e.preventDefault()}},true)}
 $('#vrestart').onclick=()=>{V.mark=0;V.t=0;vSeek();vDraw();vPlay()};
 function vEven(){const d=vDurs(),lk=vLk(),ix=d.map((_,i)=>i).filter(i=>!lk[i]);if(!ix.length){toast('All times are locked');return}vPush();const av=Math.round(ix.reduce((a,i)=>a+d[i],0)/ix.length*10)/10;ix.forEach(i=>d[i]=av);vidOut=null;vSaveIc(0);vStrip();vDraw();scheduleSave()}
 $('#veven').onclick=()=>vTiming();
